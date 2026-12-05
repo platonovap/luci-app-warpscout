@@ -1,0 +1,12 @@
+* text=auto eol=lf
+*.sh text eol=lf
+*.uc text eol=lf
+*.js text eol=lf
+*.json text eol=lf
+*.po text eol=lf
+*.pot text eol=lf
+*.md text eol=lf
+Makefile text eol=lf
+*.ipk binary
+*.apk binary
+*.tar.gz binary

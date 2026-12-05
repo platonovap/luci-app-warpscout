@@ -1,0 +1,12 @@
+bin/
+build/
+tmp/
+.tmp/
+*.ipk
+*.apk
+*.tar.gz
+*.log
+node_modules/
+__pycache__/
+*.pyc
+.DS_Store
