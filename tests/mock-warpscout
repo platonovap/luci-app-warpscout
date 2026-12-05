@@ -3,6 +3,7 @@ set -u
 
 SCENARIO="${MOCK_SCENARIO:-success}"
 
+# shellcheck disable=SC2016
 case "$SCENARIO" in
 version)
 	echo "0.18.0"
@@ -60,7 +61,7 @@ garbled_ndjson)
 huge_output)
 	i=0
 	while [ "$i" -lt 5000 ]; do
-		echo "ERR_LINE_$i_0123456789abcdef0123456789abcdef0123456789abcdef" >&2
+		echo "ERR_LINE_${i}_0123456789abcdef0123456789abcdef0123456789abcdef" >&2
 		i=$((i + 1))
 	done
 	exit 1
