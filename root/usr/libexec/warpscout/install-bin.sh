@@ -21,9 +21,15 @@ case "$DISTRIB_ARCH" in
 x86_64) ASSET_ARCH="linux_amd64" ;;
 aarch64_*) ASSET_ARCH="linux_arm64" ;;
 mipsel_*) ASSET_ARCH="linux_mipsle" ;;
-mips64*) echo "Unsupported arch: $DISTRIB_ARCH" >&2; exit 1 ;;
+mips64*)
+	echo "Unsupported arch: $DISTRIB_ARCH" >&2
+	exit 1
+	;;
 mips_*) ASSET_ARCH="linux_mips" ;;
-*) echo "Unsupported arch: $DISTRIB_ARCH" >&2; exit 1 ;;
+*)
+	echo "Unsupported arch: $DISTRIB_ARCH" >&2
+	exit 1
+	;;
 esac
 
 TMP="$(mktemp -d)"
@@ -45,7 +51,10 @@ if [ -z "$VER" ]; then
 	VER="${TAG#v}"
 fi
 VER="${VER#v}"
-[ -n "$VER" ] || { echo "Cannot resolve version" >&2; exit 1; }
+[ -n "$VER" ] || {
+	echo "Cannot resolve version" >&2
+	exit 1
+}
 
 URL="$GITHUB_MIRROR/$REPO/releases/download/v${VER}/warpscout_${VER}_${ASSET_ARCH}.tar.gz"
 fetch "$URL" "$TMP/ws.tar.gz"
