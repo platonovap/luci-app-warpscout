@@ -1,0 +1,61 @@
+{
+	"admin/services/warpscout": {
+		"title": "WARPSCOUT",
+		"order": 60,
+		"action": {
+			"type": "firstchild"
+		},
+		"depends": {
+			"acl": [ "luci-app-warpscout" ],
+			"uci": { "warpscout": true }
+		}
+	},
+	"admin/services/warpscout/overview": {
+		"title": "Overview / Run",
+		"order": 10,
+		"action": {
+			"type": "view",
+			"path": "warpscout/overview"
+		}
+	},
+	"admin/services/warpscout/custom": {
+		"title": "Custom Template",
+		"order": 20,
+		"action": {
+			"type": "view",
+			"path": "warpscout/custom"
+		}
+	},
+	"admin/services/warpscout/results": {
+		"title": "Results",
+		"order": 30,
+		"action": {
+			"type": "view",
+			"path": "warpscout/results"
+		}
+	},
+	"admin/services/warpscout/socks": {
+		"title": "SOCKS Test",
+		"order": 40,
+		"action": {
+			"type": "view",
+			"path": "warpscout/socks"
+		}
+	},
+	"admin/services/warpscout/settings": {
+		"title": "Account & Settings",
+		"order": 50,
+		"action": {
+			"type": "view",
+			"path": "warpscout/settings"
+		}
+	},
+	"admin/services/warpscout/cleanup": {
+		"title": "Cleanup",
+		"order": 60,
+		"action": {
+			"type": "view",
+			"path": "warpscout/cleanup"
+		}
+	}
+}

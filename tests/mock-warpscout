@@ -1,0 +1,72 @@
+#!/bin/sh
+set -u
+
+SCENARIO="${MOCK_SCENARIO:-success}"
+
+case "$SCENARIO" in
+version)
+	echo "0.18.0"
+	exit 0
+	;;
+success)
+	echo '{"event":"progress","phase":"ports","done":5,"total":5}'
+	echo '{"event":"progress","phase":"tunnels","done":2,"total":2}'
+	echo '{"event":"endpoint","endpoint":{"endpoint":"162.159.192.1:2408","ip":"162.159.192.1","port":2408,"seen_as":"DE","node":"FRA","node_city":"Frankfurt","node_country":"DE","ping_ms":25.4,"tun_ping_ms":30.1,"loss_pct":0,"speed_mbps":null,"measured":true,"torn":false}}'
+	echo '{"event":"done","result":{"$schema":"https://raw.githubusercontent.com/vernette/warpscout/master/schema/warpscout-v1.schema.json","version":1,"proto":"awg","total":5,"working_count":1,"best":"162.159.192.1:2408","picks":[],"working":[],"torn":[]}}'
+	exit 0
+	;;
+no_result)
+	echo '{"event":"progress","phase":"ports","done":5,"total":5}'
+	echo '{"event":"done","result":{"$schema":"https://raw.githubusercontent.com/vernette/warpscout/master/schema/warpscout-v1.schema.json","version":1,"proto":"awg","total":5,"working_count":0,"best":null,"picks":[],"working":[],"torn":[]}}'
+	exit 1
+	;;
+all_torn)
+	echo '{"event":"done","result":{"$schema":"https://raw.githubusercontent.com/vernette/warpscout/master/schema/warpscout-v1.schema.json","version":1,"proto":"awg","total":5,"working_count":0,"best":null,"picks":[],"working":[],"torn":[{"endpoint":"162.159.192.1:2408","ip":"162.159.192.1","port":2408,"seen_as":null,"node":null,"node_city":null,"node_country":null,"ping_ms":null,"tun_ping_ms":null,"loss_pct":null,"speed_mbps":null,"measured":false,"torn":true}]}}'
+	echo "every matching endpoint was torn down mid-stream" >&2
+	exit 1
+	;;
+fail_1)
+	echo "no working endpoints found" >&2
+	exit 1
+	;;
+bad_flags)
+	echo "flag provided but not defined: -bogus" >&2
+	exit 2
+	;;
+oom_137)
+	echo "fatal error: runtime: out of memory" >&2
+	exit 137
+	;;
+hang)
+	sleep 30
+	exit 0
+	;;
+ignore_term)
+	trap '' TERM
+	sleep 30
+	exit 0
+	;;
+sigint_check)
+	trap 'echo "GOT_SIGINT"; exit 0' INT
+	sleep 10
+	exit 1
+	;;
+garbled_ndjson)
+	echo 'not json at all'
+	echo '{"event":"progress","phase":"ports","done":1,"total":2}'
+	echo '{"event":"progress","phase":"ports","do'
+	exit 0
+	;;
+huge_output)
+	i=0
+	while [ "$i" -lt 5000 ]; do
+		echo "ERR_LINE_$i_0123456789abcdef0123456789abcdef0123456789abcdef" >&2
+		i=$((i + 1))
+	done
+	exit 1
+	;;
+*)
+	echo "unknown scenario: $SCENARIO" >&2
+	exit 1
+	;;
+esac

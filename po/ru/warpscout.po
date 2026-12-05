@@ -1,0 +1,996 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: ru\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+msgid "(default)"
+msgstr "(по умолчанию)"
+
+msgid "(empty)"
+msgstr "(пусто)"
+
+msgid "(none)"
+msgstr "(нет)"
+
+msgid "-dns and -no-dns cannot be used together"
+msgstr "-dns и -no-dns нельзя использовать вместе"
+
+msgid "-dns must contain valid IP addresses only"
+msgstr "-dns должен содержать только корректные IP-адреса"
+
+msgid "-gen-i1 and -i1 cannot be used together"
+msgstr "-gen-i1 и -i1 нельзя использовать вместе"
+
+msgid "-gen-junk and -gen-i1 are only valid for awg / awg31"
+msgstr "-gen-junk и -gen-i1 допустимы только для awg / awg31"
+
+msgid "-i1-sni requires -gen-i1"
+msgstr "-i1-sni требует указания -gen-i1"
+
+msgid "-inner-proto requires -through"
+msgstr "-inner-proto требует указания -through"
+
+msgid "-jc must be between 1 and 128"
+msgstr "-jc должен быть от 1 до 128"
+
+msgid "-jmax must be <= 1280"
+msgstr "-jmax должен быть <= 1280"
+
+msgid "-jmin must be <= -jmax"
+msgstr "-jmin должен быть <= -jmax"
+
+msgid "-jmin must be <= 1280"
+msgstr "-jmin должен быть <= 1280"
+
+msgid "-mtu must be between 576 and 1500"
+msgstr "-mtu должен быть от 576 до 1500"
+
+msgid "-padding must be N or MIN-MAX"
+msgstr "-padding должен быть в формате N или MIN-MAX"
+
+msgid "-ping-target requires -P (-tun-ping)"
+msgstr "-ping-target требует -P (-tun-ping)"
+
+msgid "-port must be between 0 and 65535"
+msgstr "-port должен быть от 0 до 65535"
+
+msgid "-sweep-ports cannot be used together with -port"
+msgstr "-sweep-ports нельзя использовать вместе с -port"
+
+msgid "-sweep-ports is not allowed with MASQUE"
+msgstr "-sweep-ports запрещён для MASQUE"
+
+msgid "-table-off is incompatible with mihomo / mihomo-json"
+msgstr "-table-off несовместим с mihomo / mihomo-json"
+
+msgid "-through is not allowed with MASQUE"
+msgstr "-through запрещён для MASQUE"
+
+msgid "-tun-ping-count must be >= 5"
+msgstr "-tun-ping-count должен быть >= 5"
+
+msgid "576..1500."
+msgstr "576..1500."
+
+msgid "A WARP account is required before running scans."
+msgstr "Для запуска сканирования требуется аккаунт WARP."
+
+msgid "AWG 3.1 + QUIC"
+msgstr "AWG 3.1 + QUIC"
+
+msgid "AWG 3.1 without RU + speed"
+msgstr "AWG 3.1 без RU + скорость"
+
+msgid "AWG IPv6 without RU"
+msgstr "AWG IPv6 без RU"
+
+msgid "AWG without DME node"
+msgstr "AWG без ноды DME"
+
+msgid "AWG without RU + speed"
+msgstr "AWG без RU + скорость"
+
+msgid "AWG without RU nodes"
+msgstr "AWG без нод в RU"
+
+msgid "AWG: Fastest"
+msgstr "AWG: самый быстрый"
+
+msgid "AWG: Full scan"
+msgstr "AWG: полный скан"
+
+msgid "AWG: QUIC disguise"
+msgstr "AWG: маскировка QUIC"
+
+msgid "AWG: Quick"
+msgstr "AWG: быстрый"
+
+msgid "Account & Settings"
+msgstr "Аккаунт и настройки"
+
+msgid "Account restored."
+msgstr "Аккаунт восстановлен."
+
+msgid "Actions"
+msgstr "Действия"
+
+msgid "Active Task"
+msgstr "Активная задача"
+
+msgid "Add Table = off in native config."
+msgstr "Добавить Table = off в native-конфиг."
+
+msgid "Addresses to sample per subnet (>= 1, default 5)."
+msgstr "Адресов на подсеть (>= 1, по умолчанию 5)."
+
+msgid "Advanced Mode (raw args)"
+msgstr "Расширенный режим (строка аргументов)"
+
+msgid "Advice"
+msgstr "Совет"
+
+msgid "AmneziaWG 3.1 with QUIC I1 disguise and speed test, excluding RU nodes."
+msgstr "AmneziaWG 3.1 с маскировкой QUIC I1 и замером скорости, исключая ноды RU."
+
+msgid "AmneziaWG 3.1 with padding and speed test. Requires AWG 3.1 client (e.g. mihomo >= 1.19.34)."
+msgstr "AmneziaWG 3.1 с паддингом и замером скорости. Требуется клиент с поддержкой AWG 3.1 (напр. mihomo >= 1.19.34)."
+
+msgid "AmneziaWG scan excluding Moscow (DME) node."
+msgstr "Сканирование AmneziaWG с исключением московской ноды (DME)."
+
+msgid "AmneziaWG scan excluding RU edge nodes (filters by node country, not exit seen_as)."
+msgstr "Сканирование AmneziaWG без нод RU (фильтр по стране ноды, а не по seen_as)."
+
+msgid "AmneziaWG scan excluding RU nodes with download speed measurement (slow; does not change ranking)."
+msgstr "Сканирование AmneziaWG без нод RU с замером скорости (долго; не меняет сортировку)."
+
+msgid "AmneziaWG scan over IPv6 endpoint pools, excluding RU nodes."
+msgstr "Сканирование AmneziaWG по IPv6-пулам без нод RU."
+
+msgid "AmneziaWG scan picking the fastest endpoint among sampled ones (-best-by speed)."
+msgstr "Сканирование AmneziaWG с выбором самого быстрого эндпоинта среди замеренных (-best-by speed)."
+
+msgid "AmneziaWG with QUIC I1 signature packet and speed test, excluding RU nodes."
+msgstr "AmneziaWG с сигнатурным пакетом QUIC I1 и замером скорости без нод RU."
+
+msgid "Apply to template"
+msgstr "Применить в шаблон"
+
+msgid "Artifacts & Export"
+msgstr "Артефакты и экспорт"
+
+msgid "Attempts >= 1."
+msgstr "Попыток >= 1."
+
+msgid "Automatic clipboard copy is unavailable over HTTP in this browser. Press Ctrl+C (Cmd+C) to copy:"
+msgstr "Автоматическое копирование по HTTP недоступно в этом браузере. Нажмите Ctrl+C (Cmd+C):"
+
+msgid "Automatically search for working AmneziaWG junk/I1 parameters."
+msgstr "Автоматический подбор рабочих junk/I1-параметров для AmneziaWG."
+
+msgid "Backup"
+msgstr "Резервная копия"
+
+msgid "Backup Account (Secrets!)"
+msgstr "Резервная копия аккаунта (секреты!)"
+
+msgid "Best Endpoint"
+msgstr "Лучший эндпоинт"
+
+msgid "Best per Node"
+msgstr "Лучший на ноде"
+
+msgid "Bind to specific network interface."
+msgstr "Привязать к указанному сетевому интерфейсу."
+
+msgid "Build a custom warpscout command with live validation, save as template, or export/import JSON."
+msgstr "Конструктор команды warpscout с проверкой, сохранением шаблонов и экспортом/импортом JSON."
+
+msgid "CLI reports (/root/warpscout-report-*, /tmp/warpscout-report-*)"
+msgstr "Следы CLI-отчётов (/root/warpscout-report-*, /tmp/warpscout-report-*)"
+
+msgid "Cancel"
+msgstr "Отмена"
+
+msgid "Cannot mix IPv4 and IPv6 in -target"
+msgstr "Нельзя смешивать IPv4 и IPv6 в -target"
+
+msgid "Category"
+msgstr "Категория"
+
+msgid "Check"
+msgstr "Проверка"
+
+msgid "Check System"
+msgstr "Проверить систему"
+
+msgid "Clean Selected"
+msgstr "Очистить выбранное"
+
+msgid "Cleanup"
+msgstr "Очистка"
+
+msgid "Cleanup failed"
+msgstr "Ошибка очистки"
+
+msgid "Client must support AmneziaWG 3.1 (mihomo >= 1.19.34)."
+msgstr "Клиент должен поддерживать AmneziaWG 3.1 (mihomo >= 1.19.34)."
+
+msgid "Client must support AmneziaWG 3.1 (mihomo >= 1.19.34). Keep padding <= 128 and reject-after >= rekey-after."
+msgstr "Клиент должен поддерживать AmneziaWG 3.1 (mihomo >= 1.19.34). Держите padding <= 128 и reject-after >= rekey-after."
+
+msgid "Clone"
+msgstr "Клонировать"
+
+msgid "Close"
+msgstr "Закрыть"
+
+msgid "Comma-separated IP addresses."
+msgstr "IP-адреса через запятую."
+
+msgid "Command"
+msgstr "Команда"
+
+msgid "Command & Protocol"
+msgstr "Команда и протокол"
+
+msgid "Command Preview"
+msgstr "Предпросмотр команды"
+
+msgid "Command must be a string"
+msgstr "Команда должна быть строкой"
+
+msgid "Concurrent tunnel workers (default 10; use 4 on low-RAM routers)."
+msgstr "Параллельных потоков проверки (по умолчанию 10; 4 для слабых роутеров)."
+
+msgid "Config Output, Network & Advanced"
+msgstr "Вывод конфига, сеть и дополнительно"
+
+msgid "Config: "
+msgstr "Конфиг: "
+
+msgid "Confirm Cleanup"
+msgstr "Подтверждение очистки"
+
+msgid "Confirm New Account (-fresh)"
+msgstr "Подтверждение нового аккаунта (-fresh)"
+
+msgid "Conflicts with -dns"
+msgstr "Конфликтует с -dns"
+
+msgid "Conflicts with -gen-i1"
+msgstr "Конфликтует с -gen-i1"
+
+msgid "Conflicts with -i1"
+msgstr "Конфликтует с -i1"
+
+msgid "Conflicts with -no-dns"
+msgstr "Конфликтует с -no-dns"
+
+msgid "Conflicts with -port"
+msgstr "Конфликтует с -port"
+
+msgid "Control characters and newlines are not allowed"
+msgstr "Управляющие символы и переносы строк запрещены"
+
+msgid "Copied to clipboard"
+msgstr "Скопировано в буфер обмена"
+
+msgid "Copy"
+msgstr "Копировать"
+
+msgid "Copy Command"
+msgstr "Копировать команду"
+
+msgid "Copy Diagnostics Report"
+msgstr "Копировать отчёт диагностики"
+
+msgid "Copy Log"
+msgstr "Копировать лог"
+
+msgid "Copy Proxy Address"
+msgstr "Копировать адрес прокси"
+
+msgid "Copy Table (TSV)"
+msgstr "Копировать таблицу (TSV)"
+
+msgid "Copy full config"
+msgstr "Копировать полный конфиг"
+
+msgid "Copy ip:port"
+msgstr "Копировать ip:port"
+
+msgid "Copy text"
+msgstr "Копировать текст"
+
+msgid "Country filtering (-exclude-country) is not supported by warpscout for MASQUE."
+msgstr "Фильтр по странам (-exclude-country) не поддерживается warpscout для MASQUE."
+
+msgid "Create New Account"
+msgstr "Создать новый аккаунт"
+
+msgid "Custom Template"
+msgstr "Свой шаблон"
+
+msgid "Custom UCI templates"
+msgstr "Пользовательские шаблоны UCI"
+
+msgid "Default relay is a third-party service; set \"none\" to disable."
+msgstr "Реле по умолчанию — сторонний сервис; укажите \"none\" для отключения."
+
+msgid "Default: wg. Note: awg31 requires client support (e.g. mihomo >= 1.19.34)."
+msgstr "По умолчанию: wg. Примечание: awg31 требует поддержки клиентом (напр. mihomo >= 1.19.34)."
+
+msgid "Delete"
+msgstr "Удалить"
+
+msgid "Delete Selected"
+msgstr "Удалить выбранное"
+
+msgid "Delete selected categories (%s)?"
+msgstr "Удалить выбранные категории (%s)?"
+
+msgid "Deleted %d items."
+msgstr "Удалено объектов: %d."
+
+msgid "Description"
+msgstr "Описание"
+
+msgid "Detail"
+msgstr "Детали"
+
+msgid "Diagnostics Report"
+msgstr "Отчёт диагностики"
+
+msgid "Display filter: seen_as (e.g. NL, DE)"
+msgstr "Фильтр отображения: seen_as (напр. NL, DE)"
+
+msgid "Done: %d working / %d total (best: %s)"
+msgstr "Готово: %d рабочих / %d всего (лучший: %s)"
+
+msgid "Download"
+msgstr "Скачать"
+
+msgid "Download JSON"
+msgstr "Скачать JSON"
+
+msgid "Download Report"
+msgstr "Скачать отчёт"
+
+msgid "Download speed test on picked endpoints (slow; does not change ranking)."
+msgstr "Замер скорости скачивания для отобранных эндпоинтов (долго; не меняет сортировку)."
+
+msgid "Echoes per durability burst (>= 5, implies -P)."
+msgstr "Эхо-запросов в серии (>= 5, включает -P)."
+
+msgid "Edit"
+msgstr "Изменить"
+
+msgid "Elapsed: "
+msgstr "Прошло: "
+
+msgid "Enabled by default in awg31; uncheck to pass -random-trailers=false."
+msgstr "Включено по умолчанию в awg31; снимите галочку для -random-trailers=false."
+
+msgid "Endpoint (-e)"
+msgstr "Эндпоинт (-e)"
+
+msgid "Enter filename to save in /etc/warpscout/configs/:"
+msgstr "Введите имя файла для сохранения в /etc/warpscout/configs/:"
+
+msgid "Enter outer endpoint IP:port first."
+msgstr "Сначала введите внешний эндпоинт IP:port."
+
+msgid "Enter raw CLI arguments directly (same validation applies, no shell)."
+msgstr "Введите аргументы CLI напрямую (действует та же проверка, без shell)."
+
+msgid "Error: "
+msgstr "Ошибка: "
+
+msgid "Exclude nodes in these countries (unknown nodes are kept)."
+msgstr "Исключить ноды в этих странах (ноды с неизвестной страной остаются)."
+
+msgid "Exclude these IATA node codes."
+msgstr "Исключить указанные IATA-коды нод."
+
+msgid "Explicit I1 signature packet (incompatible with -gen-i1)."
+msgstr "Явный сигнатурный пакет I1 (несовместим с -gen-i1)."
+
+msgid "Export JSON"
+msgstr "Экспорт JSON"
+
+msgid "Failed to read artifact"
+msgstr "Не удалось прочитать артефакт"
+
+msgid "Failed to start SOCKS"
+msgstr "Не удалось запустить SOCKS"
+
+msgid "Failed to start task: "
+msgstr "Не удалось запустить задачу: "
+
+msgid "Failed to start: "
+msgstr "Не удалось запустить: "
+
+msgid "Fast AmneziaWG scan with in-tunnel ping check."
+msgstr "Быстрый скан AmneziaWG с проверкой пинга внутри туннеля."
+
+msgid "Filters (node-level)"
+msgstr "Фильтры (по нодам)"
+
+msgid "Find SNI"
+msgstr "Подобрать SNI"
+
+msgid "Find SNI (QUIC)"
+msgstr "Подбор SNI (QUIC)"
+
+msgid "Find SNI (TCP)"
+msgstr "Подбор SNI (TCP)"
+
+msgid "Find junk parameters"
+msgstr "Подбор junk-параметров"
+
+msgid "Finished (%s)"
+msgstr "Завершено (%s)"
+
+msgid "Found parameters"
+msgstr "Найденные параметры"
+
+msgid "Found parameters: "
+msgstr "Найденные параметры: "
+
+msgid "Full scan of all 256 addresses per subnet with conservative -jt 4 for routers."
+msgstr "Полный скан всех 256 адресов в подсети с безопасным -jt 4 для роутеров."
+
+msgid "Generate random junk parameters."
+msgstr "Генерировать случайные junk-параметры."
+
+msgid "Hide keys"
+msgstr "Скрыть ключи"
+
+msgid "History Limit (jobs)"
+msgstr "Лимит истории (задач)"
+
+msgid "IP or hostname without port/URL. Requires -P."
+msgstr "IP или домен без порта и URL. Требует -P."
+
+msgid "IPs or CIDRs (IPv4 >= /20, do not mix IPv4 & IPv6)."
+msgstr "IP или CIDR (IPv4 не шире /20, не смешивать IPv4 и IPv6)."
+
+msgid "IPv4 CIDR in -target must be /20../32"
+msgstr "IPv4 CIDR в -target должен быть /20../32"
+
+msgid "Import"
+msgstr "Импорт"
+
+msgid "Import /root/warpscout-account.json"
+msgstr "Импортировать /root/warpscout-account.json"
+
+msgid "Import JSON"
+msgstr "Импорт JSON"
+
+msgid "Import Template JSON"
+msgstr "Импорт шаблона JSON"
+
+msgid "Imported /root/warpscout-account.json"
+msgstr "Импортирован /root/warpscout-account.json"
+
+msgid "Include only nodes in these countries (filters node_country, not seen_as)."
+msgstr "Включать только ноды в этих странах (фильтр по node_country, не seen_as)."
+
+msgid "Include only these IATA node codes."
+msgstr "Включать только указанные IATA-коды нод."
+
+msgid "Incompatible with mihomo"
+msgstr "Несовместимо с mihomo"
+
+msgid "Inspect scan results, filter by exit region (seen_as), copy or download configs."
+msgstr "Просмотр результатов сканирования, фильтр по стране выхода (seen_as), копирование и скачивание конфигов."
+
+msgid "Install warpscout"
+msgstr "Установить warpscout"
+
+msgid "Installation failed: "
+msgstr "Ошибка установки: "
+
+msgid "Installing..."
+msgstr "Установка..."
+
+msgid "Invalid IP/CIDR in -target: "
+msgstr "Некорректный IP/CIDR в -target: "
+
+msgid "Invalid JSON"
+msgstr "Некорректный JSON"
+
+msgid "Items"
+msgstr "Элементов"
+
+msgid "Job logs and temporary files"
+msgstr "Логи и временные файлы задач"
+
+msgid "Job reports (report.txt)"
+msgstr "Отчёты задач (report.txt)"
+
+msgid "Junk packet count (1..128)."
+msgstr "Количество мусорных пакетов (1..128)."
+
+msgid "Launch Command"
+msgstr "Команда запуска"
+
+msgid "Listen Address (-l)"
+msgstr "Адрес прослушивания (-l)"
+
+msgid "Listening on %s exposes an unauthenticated SOCKS5 proxy. Firewall rules will NOT be modified automatically. Continue?"
+msgstr "Прослушивание на %s откроет SOCKS5-прокси без авторизации. Правила firewall изменены НЕ будут. Продолжить?"
+
+msgid "Loading results..."
+msgstr "Загрузка результатов..."
+
+msgid "Log Limit (KB)"
+msgstr "Лимит лога (КБ)"
+
+msgid "MASQUE (QUIC)"
+msgstr "MASQUE (QUIC)"
+
+msgid "MASQUE H2 (TCP)"
+msgstr "MASQUE H2 (TCP)"
+
+msgid "MASQUE over HTTP/2 (TCP) with example SNI www.apple.com. Country filtering is not supported for MASQUE."
+msgstr "MASQUE поверх HTTP/2 (TCP) с примером SNI www.apple.com. Фильтрация по странам для MASQUE не поддерживается."
+
+msgid "MASQUE over QUIC with speed test. Country filtering is not supported by warpscout for MASQUE."
+msgstr "MASQUE поверх QUIC с замером скорости. Фильтрация по странам не поддерживается warpscout для MASQUE."
+
+msgid "MASQUE uses a single exit node per run; country filtering is not supported by warpscout."
+msgstr "MASQUE использует одну ноду выхода за запуск; фильтрация по странам не поддерживается warpscout."
+
+msgid "Manage WARP account, saved configs, runtime limits, binary updates, and system diagnostics."
+msgstr "Управление аккаунтом WARP, сохранёнными конфигами, лимитами, обновлениями и диагностикой."
+
+msgid "Max junk packet size (<= 1280)."
+msgstr "Макс. размер мусорного пакета (<= 1280)."
+
+msgid "Measure in-tunnel RTT & packet loss; catches mid-stream DPI teardown."
+msgstr "Замер RTT и потерь внутри туннеля; выявляет обрыв DPI в процессе передачи."
+
+msgid "Min junk packet size (<= jmax <= 1280)."
+msgstr "Мин. размер мусорного пакета (<= jmax <= 1280)."
+
+msgid "My Template"
+msgstr "Мой шаблон"
+
+msgid "N or MIN-MAX (recommended up to 128)."
+msgstr "N или MIN-MAX (рекомендуется до 128)."
+
+msgid "N or MIN-MAX seconds (>= rekey-after)."
+msgstr "N или MIN-MAX секунд (>= rekey-after)."
+
+msgid "N or MIN-MAX seconds."
+msgstr "N или MIN-MAX секунд."
+
+msgid "N or MIN-MAX."
+msgstr "N или MIN-MAX."
+
+msgid "Name"
+msgstr "Имя"
+
+msgid "New Account (-fresh)"
+msgstr "Новый аккаунт (-fresh)"
+
+msgid "Next"
+msgstr "Вперёд"
+
+msgid "No account registered."
+msgstr "Аккаунт не зарегистрирован."
+
+msgid "No global IPv6 route detected"
+msgstr "Глобальный маршрут IPv6 не обнаружен"
+
+msgid "No saved configs."
+msgstr "Нет сохранённых конфигов."
+
+msgid "No scan jobs found yet. Run a scan from Overview."
+msgstr "Задачи сканирования ещё не запускались. Запустите скан во вкладке Обзор."
+
+msgid "Node and country filters are not supported with MASQUE"
+msgstr "Фильтры по нодам и странам не поддерживаются для MASQUE"
+
+msgid "Node country: %s, Seen as: %s"
+msgstr "Страна ноды: %s, Видно как: %s"
+
+msgid "Non-loopback SOCKS warning"
+msgstr "Предупреждение: прослушивание не на loopback"
+
+msgid "Not allowed with MASQUE"
+msgstr "Запрещено для MASQUE"
+
+msgid "Not allowed with MASQUE or -port."
+msgstr "Запрещено для MASQUE или вместе с -port."
+
+msgid "Not installed"
+msgstr "Не установлен"
+
+msgid "Not registered"
+msgstr "Не зарегистрирован"
+
+msgid "Not supported for MASQUE"
+msgstr "Не поддерживается для MASQUE"
+
+msgid "Only for MASQUE"
+msgstr "Только для MASQUE"
+
+msgid "Only for awg / awg31"
+msgstr "Только для awg / awg31"
+
+msgid "Only for awg31"
+msgstr "Только для awg31"
+
+msgid "Only for find-junk / find-sni"
+msgstr "Только для find-junk / find-sni"
+
+msgid "Open Results"
+msgstr "Открыть результаты"
+
+msgid "OpenWrt %s (%s)"
+msgstr "OpenWrt %s (%s)"
+
+msgid "Optional description"
+msgstr "Необязательное описание"
+
+msgid "Outer endpoint IP or ip:port for WARP-in-WARP."
+msgstr "Внешний эндпоинт IP или ip:port для WARP-in-WARP."
+
+msgid "Override Go memory limit (e.g. 16MiB, 32MiB)."
+msgstr "Переопределить лимит памяти Go (напр. 16MiB, 32MiB)."
+
+msgid "Override max execution time (0 = default)."
+msgstr "Переопределить таймаут задачи (0 = по умолчанию)."
+
+msgid "Overview / Run"
+msgstr "Обзор / Запуск"
+
+msgid "Page %d of %d (%d rows)"
+msgstr "Стр. %d из %d (%d строк)"
+
+msgid "Paste contents of warpscout-account.json:"
+msgstr "Вставьте содержимое warpscout-account.json:"
+
+msgid "Per-request timeout in seconds."
+msgstr "Таймаут одного запроса в секундах."
+
+msgid "Phase: %s (%d / %d, %d%%)"
+msgstr "Фаза: %s (%d / %d, %d%%)"
+
+msgid "Port (-P)"
+msgstr "Порт (-P)"
+
+msgid "Presets"
+msgstr "Пресеты"
+
+msgid "Prev"
+msgstr "Назад"
+
+msgid "Preview"
+msgstr "Предпросмотр"
+
+msgid "Probe only this port (0..65535)."
+msgstr "Проверять только этот порт (0..65535)."
+
+msgid "Protocol"
+msgstr "Протокол"
+
+msgid "Protocol (-p)"
+msgstr "Протокол (-p)"
+
+msgid "Proxy Address"
+msgstr "Адрес прокси"
+
+msgid "Ranking metric for -best."
+msgstr "Метрика выбора лучшего для -best."
+
+msgid "Raw Arguments"
+msgstr "Строка аргументов"
+
+msgid "Raw stderr"
+msgstr "Сырой вывод stderr"
+
+msgid "Register Account"
+msgstr "Зарегистрировать аккаунт"
+
+msgid "Registered"
+msgstr "Зарегистрирован"
+
+msgid "Registered (MASQUE: %s, Outer: %s)"
+msgstr "Зарегистрирован (MASQUE: %s, Outer: %s)"
+
+msgid "Remove temporary job files, reports, caches, or stored data. Active job files are never touched."
+msgstr "Удаление временных файлов, отчётов, кэша или сохранённых данных. Активная задача не затрагивается."
+
+msgid "Requires -P (-tun-ping)"
+msgstr "Требуется -P (-tun-ping)"
+
+msgid "Requires -gen-i1"
+msgstr "Требуется -gen-i1"
+
+msgid "Requires -through"
+msgstr "Требуется -through"
+
+msgid "Reset to defaults"
+msgstr "Сбросить по умолчанию"
+
+msgid "Restore"
+msgstr "Восстановить"
+
+msgid "Restore Account JSON"
+msgstr "Восстановление аккаунта из JSON"
+
+msgid "Results"
+msgstr "Результаты"
+
+msgid "Rotate Keys (register)"
+msgstr "Ротация ключей (register)"
+
+msgid "Run"
+msgstr "Запустить"
+
+msgid "Run WARP endpoint scans, parameter discovery, and manage active tasks."
+msgstr "Запуск сканирования эндпоинтов WARP, подбор параметров и управление задачами."
+
+msgid "Running %s..."
+msgstr "Выполняется %s..."
+
+msgid "Running diagnostics..."
+msgstr "Выполняется диагностика..."
+
+msgid "Runtime Limits & Binary Update"
+msgstr "Лимиты и обновление бинарника"
+
+msgid "SNI hostname for -gen-i1."
+msgstr "Домен SNI для -gen-i1."
+
+msgid "SNI www.apple.com is an example and may not pass DPI; use Find SNI if needed. Country filtering is not supported for MASQUE."
+msgstr "SNI www.apple.com взят из примера и может не проходить DPI; при необходимости нажмите «Подобрать SNI». Фильтр по странам для MASQUE не поддерживается."
+
+msgid "SOCKS Test"
+msgstr "SOCKS-тест"
+
+msgid "Save"
+msgstr "Сохранить"
+
+msgid "Save Config"
+msgstr "Сохранить конфиг"
+
+msgid "Save Settings"
+msgstr "Сохранить настройки"
+
+msgid "Save Template"
+msgstr "Сохранить шаблон"
+
+msgid "Saved Configs (/etc/warpscout/configs/)"
+msgstr "Сохранённые конфиги (/etc/warpscout/configs/)"
+
+msgid "Saved Templates"
+msgstr "Сохранённые шаблоны"
+
+msgid "Saved as "
+msgstr "Сохранено как "
+
+msgid "Saved configs (/etc/warpscout/configs/)"
+msgstr "Сохранённые конфиги (/etc/warpscout/configs/)"
+
+msgid "Scan Timeout (sec)"
+msgstr "Таймаут сканирования (сек)"
+
+msgid "Scan all 256 addresses per subnet (slow)."
+msgstr "Сканировать все 256 адресов в подсети (долго)."
+
+msgid "Scan inner WARP endpoints through an outer WARP endpoint."
+msgstr "Сканирование внутренних эндпоинтов WARP через внешний эндпоинт."
+
+msgid "Search IP, node, city..."
+msgstr "Поиск IP, ноды, города..."
+
+msgid "Search for a working SNI for MASQUE over HTTP/2 (TCP)."
+msgstr "Подбор рабочего SNI для MASQUE поверх HTTP/2 (TCP)."
+
+msgid "Search for a working SNI for MASQUE over QUIC."
+msgstr "Подбор рабочего SNI для MASQUE поверх QUIC."
+
+msgid "Select Scan Job"
+msgstr "Выберите задачу сканирования"
+
+msgid "Select at least one category."
+msgstr "Выберите хотя бы одну категорию."
+
+msgid "Settings saved."
+msgstr "Настройки сохранены."
+
+msgid "Show files (%d)"
+msgstr "Показать файлы (%d)"
+
+msgid "Show keys"
+msgstr "Показать ключи"
+
+msgid "Size"
+msgstr "Размер"
+
+msgid "Slow"
+msgstr "Долго"
+
+msgid "Start SOCKS"
+msgstr "Запустить SOCKS"
+
+msgid "Start a temporary local SOCKS5 proxy through a WARP endpoint and verify exit connectivity."
+msgstr "Запуск временного локального SOCKS5-прокси через эндпоинт WARP и проверка выхода."
+
+msgid "Start anyway"
+msgstr "Всё равно запустить"
+
+msgid "Status"
+msgstr "Статус"
+
+msgid "Step 1: Install warpscout binary"
+msgstr "Шаг 1: Установите бинарник warpscout"
+
+msgid "Step 2: Register WARP account"
+msgstr "Шаг 2: Зарегистрируйте аккаунт WARP"
+
+msgid "Stop"
+msgstr "Стоп"
+
+msgid "Stop SOCKS"
+msgstr "Остановить SOCKS"
+
+msgid "Stop signal sent."
+msgstr "Сигнал остановки отправлен."
+
+msgid "Stopping SOCKS proxy..."
+msgstr "Остановка SOCKS-прокси..."
+
+msgid "Subcommand"
+msgstr "Подкоманда"
+
+msgid "Success threshold 1..100 for find-junk / find-sni."
+msgstr "Порог успеха 1..100 для find-junk / find-sni."
+
+msgid "System"
+msgstr "Система"
+
+msgid "System Diagnostics"
+msgstr "Диагностика системы"
+
+msgid "Table TSV"
+msgstr "Таблица TSV"
+
+msgid "Task Timeout (sec)"
+msgstr "Таймаут задачи (сек)"
+
+msgid "Template saved."
+msgstr "Шаблон сохранён."
+
+msgid "Temporary job configs"
+msgstr "Временные конфиги задач"
+
+msgid "Test Exit (ifconfig.co)"
+msgstr "Проверить выход (ifconfig.co)"
+
+msgid "Test failed"
+msgstr "Тест не пройден"
+
+msgid "Testing..."
+msgstr "Проверка..."
+
+msgid "The account file contains private keys and tokens. Keep it secure."
+msgstr "Файл аккаунта содержит приватные ключи и токены. Храните его в безопасности."
+
+msgid "This will overwrite the existing WARP account with a brand new one. Continue?"
+msgstr "Существующий аккаунт WARP будет перезаписан новым. Продолжить?"
+
+msgid "Torn Down"
+msgstr "Оборванные (torn down)"
+
+msgid "Tuning"
+msgstr "Тюнинг"
+
+msgid "Unterminated quote in command"
+msgstr "Незакрытая кавычка в команде"
+
+msgid "Update warpscout"
+msgstr "Обновить warpscout"
+
+msgid "Updating..."
+msgstr "Обновление..."
+
+msgid "Use IPv6 endpoint pools."
+msgstr "Использовать пулы IPv6-эндпоинтов."
+
+msgid "Validate"
+msgstr "Проверить"
+
+msgid "Validation failed: "
+msgstr "Ошибка проверки: "
+
+msgid "Validation passed."
+msgstr "Проверка пройдена."
+
+msgid "Verify"
+msgstr "Проверить"
+
+msgid "Verify endpoint"
+msgstr "Проверить эндпоинт"
+
+msgid "Version check cache (/tmp/warpscout-latest-version-*)"
+msgstr "Кэш проверки версии (/tmp/warpscout-latest-version-*)"
+
+msgid "View / Copy Config"
+msgstr "Просмотр / Копирование конфига"
+
+msgid "WARNING: You selected WARP Account deletion! You will need to re-register or restore from backup."
+msgstr "ВНИМАНИЕ: Вы выбрали удаление аккаунта WARP! Потребуется повторная регистрация или восстановление из копии."
+
+msgid "WARP Account"
+msgstr "Аккаунт WARP"
+
+msgid "WARP Account (/etc/warpscout/account.json)"
+msgstr "Аккаунт WARP (/etc/warpscout/account.json)"
+
+msgid "WARP-in-WARP"
+msgstr "WARP-in-WARP"
+
+msgid "WARP-in-WARP native config contains two interfaces in one file; you must split them before importing into a client."
+msgstr "Конфиг WARP-in-WARP в формате native содержит два интерфейса в одном файле; разделите его перед импортом в клиент."
+
+msgid "WARPSCOUT — Account, Settings & Diagnostics"
+msgstr "WARPSCOUT — Аккаунт, настройки и диагностика"
+
+msgid "WARPSCOUT — Cleanup"
+msgstr "WARPSCOUT — Очистка"
+
+msgid "WARPSCOUT — Custom Template"
+msgstr "WARPSCOUT — Свой шаблон"
+
+msgid "WARPSCOUT — Overview & Run"
+msgstr "WARPSCOUT — Обзор и запуск"
+
+msgid "WARPSCOUT — Results"
+msgstr "WARPSCOUT — Результаты"
+
+msgid "WARPSCOUT — SOCKS Test"
+msgstr "WARPSCOUT — SOCKS-тест"
+
+msgid "Warning: MASQUE exit or node is RU."
+msgstr "Предупреждение: выход или нода MASQUE находится в RU."
+
+msgid "Working"
+msgstr "Рабочие"
+
+msgid "Working / Total"
+msgstr "Рабочих / Всего"
+
+msgid "Your architecture (%s) is not supported by upstream warpscout releases."
+msgstr "Ваша архитектура (%s) не поддерживается официальными релизами warpscout."
+
+msgid "curl is not installed on the router. Install curl (opkg install curl / apk add curl) or run from a client:"
+msgstr "curl не установлен на роутере. Установите curl (opkg install curl / apk add curl) или выполните с клиента:"
+
+msgid "no"
+msgstr "нет"
+
+msgid "usque Command (Native MASQUE)"
+msgstr "Команда usque (Native MASQUE)"
+
+msgid "warpscout Binary"
+msgstr "Бинарник warpscout"
+
+msgid "warpscout binary is not installed yet. Click below to download and install it."
+msgstr "Бинарник warpscout ещё не установлен. Нажмите ниже для загрузки и установки."
+
+msgid "warpscout installed successfully."
+msgstr "warpscout успешно установлен."
+
+msgid "warpscout updated."
+msgstr "warpscout обновлён."
+
+msgid "yes"
+msgstr "да"
+

@@ -1,0 +1,41 @@
+{
+	"luci-app-warpscout": {
+		"description": "Grant access to WARPSCOUT LuCI application",
+		"read": {
+			"ubus": {
+				"luci.warpscout": [
+					"get_status",
+					"diagnose",
+					"get_presets",
+					"validate",
+					"get_job",
+					"list_jobs",
+					"list_configs",
+					"cleanup_preview",
+					"account_info"
+				]
+			},
+			"uci": [ "warpscout" ]
+		},
+		"write": {
+			"ubus": {
+				"luci.warpscout": [
+					"start",
+					"stop",
+					"get_artifact",
+					"save_config",
+					"delete_config",
+					"save_template",
+					"delete_template",
+					"cleanup",
+					"install_warpscout",
+					"account_backup",
+					"account_restore",
+					"account_import",
+					"socks_test"
+				]
+			},
+			"uci": [ "warpscout" ]
+		}
+	}
+}

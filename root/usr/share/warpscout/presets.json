@@ -1,0 +1,139 @@
+{
+	"presets": [
+		{
+			"id": "awg-quick",
+			"name": "AWG: Quick",
+			"description": "Fast AmneziaWG scan with in-tunnel ping check.",
+			"command": "scan",
+			"args": ["-p", "awg", "-P"],
+			"slow": false
+		},
+		{
+			"id": "awg-no-ru",
+			"name": "AWG without RU nodes",
+			"description": "AmneziaWG scan excluding RU edge nodes (filters by node country, not exit seen_as).",
+			"command": "scan",
+			"args": ["-p", "awg", "-P", "-exclude-country", "RU"],
+			"slow": false
+		},
+		{
+			"id": "awg-no-ru-speed",
+			"name": "AWG without RU + speed",
+			"description": "AmneziaWG scan excluding RU nodes with download speed measurement (slow; does not change ranking).",
+			"command": "scan",
+			"args": ["-p", "awg", "-P", "-speed", "-exclude-country", "RU"],
+			"slow": true
+		},
+		{
+			"id": "awg-no-dme",
+			"name": "AWG without DME node",
+			"description": "AmneziaWG scan excluding Moscow (DME) node.",
+			"command": "scan",
+			"args": ["-p", "awg", "-P", "-exclude-node", "DME"],
+			"slow": false
+		},
+		{
+			"id": "awg-quic",
+			"name": "AWG: QUIC disguise",
+			"description": "AmneziaWG with QUIC I1 signature packet and speed test, excluding RU nodes.",
+			"command": "scan",
+			"args": ["-p", "awg", "-P", "-gen-i1", "quic", "-speed", "-exclude-country", "RU"],
+			"slow": true
+		},
+		{
+			"id": "awg-fastest",
+			"name": "AWG: Fastest",
+			"description": "AmneziaWG scan picking the fastest endpoint among sampled ones (-best-by speed).",
+			"command": "scan",
+			"args": ["-p", "awg", "-P", "-best-by", "speed", "-exclude-country", "RU"],
+			"slow": true
+		},
+		{
+			"id": "awg31",
+			"name": "AWG 3.1 without RU + speed",
+			"description": "AmneziaWG 3.1 with padding and speed test. Requires AWG 3.1 client (e.g. mihomo >= 1.19.34).",
+			"command": "scan",
+			"args": ["-p", "awg31", "-P", "-speed", "-exclude-country", "RU"],
+			"slow": true,
+			"warning": "Client must support AmneziaWG 3.1 (mihomo >= 1.19.34). Keep padding <= 128 and reject-after >= rekey-after."
+		},
+		{
+			"id": "awg31-quic",
+			"name": "AWG 3.1 + QUIC",
+			"description": "AmneziaWG 3.1 with QUIC I1 disguise and speed test, excluding RU nodes.",
+			"command": "scan",
+			"args": ["-p", "awg31", "-P", "-gen-i1", "quic", "-speed", "-exclude-country", "RU"],
+			"slow": true,
+			"warning": "Client must support AmneziaWG 3.1 (mihomo >= 1.19.34)."
+		},
+		{
+			"id": "masque",
+			"name": "MASQUE (QUIC)",
+			"description": "MASQUE over QUIC with speed test. Country filtering is not supported by warpscout for MASQUE.",
+			"command": "scan",
+			"args": ["-p", "masque", "-P", "-speed"],
+			"slow": true,
+			"warning": "Country filtering (-exclude-country) is not supported by warpscout for MASQUE."
+		},
+		{
+			"id": "masque-h2",
+			"name": "MASQUE H2 (TCP)",
+			"description": "MASQUE over HTTP/2 (TCP) with example SNI www.apple.com. Country filtering is not supported for MASQUE.",
+			"command": "scan",
+			"args": ["-p", "masque-h2", "-P", "-speed", "-masque-sni", "www.apple.com"],
+			"slow": true,
+			"warning": "SNI www.apple.com is an example and may not pass DPI; use Find SNI if needed. Country filtering is not supported for MASQUE.",
+			"action_hint": "find-sni-h2"
+		},
+		{
+			"id": "awg-ipv6",
+			"name": "AWG IPv6 without RU",
+			"description": "AmneziaWG scan over IPv6 endpoint pools, excluding RU nodes.",
+			"command": "scan",
+			"args": ["-p", "awg", "-P", "-6", "-exclude-country", "RU"],
+			"slow": false,
+			"requires_ipv6": true
+		},
+		{
+			"id": "awg-full",
+			"name": "AWG: Full scan",
+			"description": "Full scan of all 256 addresses per subnet with conservative -jt 4 for routers.",
+			"command": "scan",
+			"args": ["-p", "awg", "-P", "-f", "-jt", "4", "-exclude-country", "RU"],
+			"slow": true
+		},
+		{
+			"id": "find-junk",
+			"name": "Find junk parameters",
+			"description": "Automatically search for working AmneziaWG junk/I1 parameters.",
+			"command": "find-junk",
+			"args": ["-gen-i1", "random"],
+			"slow": true
+		},
+		{
+			"id": "find-sni",
+			"name": "Find SNI (QUIC)",
+			"description": "Search for a working SNI for MASQUE over QUIC.",
+			"command": "find-sni",
+			"args": ["-p", "masque"],
+			"slow": true
+		},
+		{
+			"id": "find-sni-h2",
+			"name": "Find SNI (TCP)",
+			"description": "Search for a working SNI for MASQUE over HTTP/2 (TCP).",
+			"command": "find-sni",
+			"args": ["-p", "masque-h2"],
+			"slow": true
+		},
+		{
+			"id": "warp-in-warp",
+			"name": "WARP-in-WARP",
+			"description": "Scan inner WARP endpoints through an outer WARP endpoint.",
+			"command": "scan",
+			"args": ["-p", "awg", "-P", "-through", "<ENDPOINT>"],
+			"slow": true,
+			"requires_endpoint": true
+		}
+	]
+}

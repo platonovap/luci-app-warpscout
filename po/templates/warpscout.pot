@@ -1,0 +1,995 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Project-Id-Version: luci-app-warpscout\n"
+
+msgid "(default)"
+msgstr ""
+
+msgid "(empty)"
+msgstr ""
+
+msgid "(none)"
+msgstr ""
+
+msgid "-dns and -no-dns cannot be used together"
+msgstr ""
+
+msgid "-dns must contain valid IP addresses only"
+msgstr ""
+
+msgid "-gen-i1 and -i1 cannot be used together"
+msgstr ""
+
+msgid "-gen-junk and -gen-i1 are only valid for awg / awg31"
+msgstr ""
+
+msgid "-i1-sni requires -gen-i1"
+msgstr ""
+
+msgid "-inner-proto requires -through"
+msgstr ""
+
+msgid "-jc must be between 1 and 128"
+msgstr ""
+
+msgid "-jmax must be <= 1280"
+msgstr ""
+
+msgid "-jmin must be <= -jmax"
+msgstr ""
+
+msgid "-jmin must be <= 1280"
+msgstr ""
+
+msgid "-mtu must be between 576 and 1500"
+msgstr ""
+
+msgid "-padding must be N or MIN-MAX"
+msgstr ""
+
+msgid "-ping-target requires -P (-tun-ping)"
+msgstr ""
+
+msgid "-port must be between 0 and 65535"
+msgstr ""
+
+msgid "-sweep-ports cannot be used together with -port"
+msgstr ""
+
+msgid "-sweep-ports is not allowed with MASQUE"
+msgstr ""
+
+msgid "-table-off is incompatible with mihomo / mihomo-json"
+msgstr ""
+
+msgid "-through is not allowed with MASQUE"
+msgstr ""
+
+msgid "-tun-ping-count must be >= 5"
+msgstr ""
+
+msgid "576..1500."
+msgstr ""
+
+msgid "A WARP account is required before running scans."
+msgstr ""
+
+msgid "AWG 3.1 + QUIC"
+msgstr ""
+
+msgid "AWG 3.1 without RU + speed"
+msgstr ""
+
+msgid "AWG IPv6 without RU"
+msgstr ""
+
+msgid "AWG without DME node"
+msgstr ""
+
+msgid "AWG without RU + speed"
+msgstr ""
+
+msgid "AWG without RU nodes"
+msgstr ""
+
+msgid "AWG: Fastest"
+msgstr ""
+
+msgid "AWG: Full scan"
+msgstr ""
+
+msgid "AWG: QUIC disguise"
+msgstr ""
+
+msgid "AWG: Quick"
+msgstr ""
+
+msgid "Account & Settings"
+msgstr ""
+
+msgid "Account restored."
+msgstr ""
+
+msgid "Actions"
+msgstr ""
+
+msgid "Active Task"
+msgstr ""
+
+msgid "Add Table = off in native config."
+msgstr ""
+
+msgid "Addresses to sample per subnet (>= 1, default 5)."
+msgstr ""
+
+msgid "Advanced Mode (raw args)"
+msgstr ""
+
+msgid "Advice"
+msgstr ""
+
+msgid "AmneziaWG 3.1 with QUIC I1 disguise and speed test, excluding RU nodes."
+msgstr ""
+
+msgid "AmneziaWG 3.1 with padding and speed test. Requires AWG 3.1 client (e.g. mihomo >= 1.19.34)."
+msgstr ""
+
+msgid "AmneziaWG scan excluding Moscow (DME) node."
+msgstr ""
+
+msgid "AmneziaWG scan excluding RU edge nodes (filters by node country, not exit seen_as)."
+msgstr ""
+
+msgid "AmneziaWG scan excluding RU nodes with download speed measurement (slow; does not change ranking)."
+msgstr ""
+
+msgid "AmneziaWG scan over IPv6 endpoint pools, excluding RU nodes."
+msgstr ""
+
+msgid "AmneziaWG scan picking the fastest endpoint among sampled ones (-best-by speed)."
+msgstr ""
+
+msgid "AmneziaWG with QUIC I1 signature packet and speed test, excluding RU nodes."
+msgstr ""
+
+msgid "Apply to template"
+msgstr ""
+
+msgid "Artifacts & Export"
+msgstr ""
+
+msgid "Attempts >= 1."
+msgstr ""
+
+msgid "Automatic clipboard copy is unavailable over HTTP in this browser. Press Ctrl+C (Cmd+C) to copy:"
+msgstr ""
+
+msgid "Automatically search for working AmneziaWG junk/I1 parameters."
+msgstr ""
+
+msgid "Backup"
+msgstr ""
+
+msgid "Backup Account (Secrets!)"
+msgstr ""
+
+msgid "Best Endpoint"
+msgstr ""
+
+msgid "Best per Node"
+msgstr ""
+
+msgid "Bind to specific network interface."
+msgstr ""
+
+msgid "Build a custom warpscout command with live validation, save as template, or export/import JSON."
+msgstr ""
+
+msgid "CLI reports (/root/warpscout-report-*, /tmp/warpscout-report-*)"
+msgstr ""
+
+msgid "Cancel"
+msgstr ""
+
+msgid "Cannot mix IPv4 and IPv6 in -target"
+msgstr ""
+
+msgid "Category"
+msgstr ""
+
+msgid "Check"
+msgstr ""
+
+msgid "Check System"
+msgstr ""
+
+msgid "Clean Selected"
+msgstr ""
+
+msgid "Cleanup"
+msgstr ""
+
+msgid "Cleanup failed"
+msgstr ""
+
+msgid "Client must support AmneziaWG 3.1 (mihomo >= 1.19.34)."
+msgstr ""
+
+msgid "Client must support AmneziaWG 3.1 (mihomo >= 1.19.34). Keep padding <= 128 and reject-after >= rekey-after."
+msgstr ""
+
+msgid "Clone"
+msgstr ""
+
+msgid "Close"
+msgstr ""
+
+msgid "Comma-separated IP addresses."
+msgstr ""
+
+msgid "Command"
+msgstr ""
+
+msgid "Command & Protocol"
+msgstr ""
+
+msgid "Command Preview"
+msgstr ""
+
+msgid "Command must be a string"
+msgstr ""
+
+msgid "Concurrent tunnel workers (default 10; use 4 on low-RAM routers)."
+msgstr ""
+
+msgid "Config Output, Network & Advanced"
+msgstr ""
+
+msgid "Config: "
+msgstr ""
+
+msgid "Confirm Cleanup"
+msgstr ""
+
+msgid "Confirm New Account (-fresh)"
+msgstr ""
+
+msgid "Conflicts with -dns"
+msgstr ""
+
+msgid "Conflicts with -gen-i1"
+msgstr ""
+
+msgid "Conflicts with -i1"
+msgstr ""
+
+msgid "Conflicts with -no-dns"
+msgstr ""
+
+msgid "Conflicts with -port"
+msgstr ""
+
+msgid "Control characters and newlines are not allowed"
+msgstr ""
+
+msgid "Copied to clipboard"
+msgstr ""
+
+msgid "Copy"
+msgstr ""
+
+msgid "Copy Command"
+msgstr ""
+
+msgid "Copy Diagnostics Report"
+msgstr ""
+
+msgid "Copy Log"
+msgstr ""
+
+msgid "Copy Proxy Address"
+msgstr ""
+
+msgid "Copy Table (TSV)"
+msgstr ""
+
+msgid "Copy full config"
+msgstr ""
+
+msgid "Copy ip:port"
+msgstr ""
+
+msgid "Copy text"
+msgstr ""
+
+msgid "Country filtering (-exclude-country) is not supported by warpscout for MASQUE."
+msgstr ""
+
+msgid "Create New Account"
+msgstr ""
+
+msgid "Custom Template"
+msgstr ""
+
+msgid "Custom UCI templates"
+msgstr ""
+
+msgid "Default relay is a third-party service; set \"none\" to disable."
+msgstr ""
+
+msgid "Default: wg. Note: awg31 requires client support (e.g. mihomo >= 1.19.34)."
+msgstr ""
+
+msgid "Delete"
+msgstr ""
+
+msgid "Delete Selected"
+msgstr ""
+
+msgid "Delete selected categories (%s)?"
+msgstr ""
+
+msgid "Deleted %d items."
+msgstr ""
+
+msgid "Description"
+msgstr ""
+
+msgid "Detail"
+msgstr ""
+
+msgid "Diagnostics Report"
+msgstr ""
+
+msgid "Display filter: seen_as (e.g. NL, DE)"
+msgstr ""
+
+msgid "Done: %d working / %d total (best: %s)"
+msgstr ""
+
+msgid "Download"
+msgstr ""
+
+msgid "Download JSON"
+msgstr ""
+
+msgid "Download Report"
+msgstr ""
+
+msgid "Download speed test on picked endpoints (slow; does not change ranking)."
+msgstr ""
+
+msgid "Echoes per durability burst (>= 5, implies -P)."
+msgstr ""
+
+msgid "Edit"
+msgstr ""
+
+msgid "Elapsed: "
+msgstr ""
+
+msgid "Enabled by default in awg31; uncheck to pass -random-trailers=false."
+msgstr ""
+
+msgid "Endpoint (-e)"
+msgstr ""
+
+msgid "Enter filename to save in /etc/warpscout/configs/:"
+msgstr ""
+
+msgid "Enter outer endpoint IP:port first."
+msgstr ""
+
+msgid "Enter raw CLI arguments directly (same validation applies, no shell)."
+msgstr ""
+
+msgid "Error: "
+msgstr ""
+
+msgid "Exclude nodes in these countries (unknown nodes are kept)."
+msgstr ""
+
+msgid "Exclude these IATA node codes."
+msgstr ""
+
+msgid "Explicit I1 signature packet (incompatible with -gen-i1)."
+msgstr ""
+
+msgid "Export JSON"
+msgstr ""
+
+msgid "Failed to read artifact"
+msgstr ""
+
+msgid "Failed to start SOCKS"
+msgstr ""
+
+msgid "Failed to start task: "
+msgstr ""
+
+msgid "Failed to start: "
+msgstr ""
+
+msgid "Fast AmneziaWG scan with in-tunnel ping check."
+msgstr ""
+
+msgid "Filters (node-level)"
+msgstr ""
+
+msgid "Find SNI"
+msgstr ""
+
+msgid "Find SNI (QUIC)"
+msgstr ""
+
+msgid "Find SNI (TCP)"
+msgstr ""
+
+msgid "Find junk parameters"
+msgstr ""
+
+msgid "Finished (%s)"
+msgstr ""
+
+msgid "Found parameters"
+msgstr ""
+
+msgid "Found parameters: "
+msgstr ""
+
+msgid "Full scan of all 256 addresses per subnet with conservative -jt 4 for routers."
+msgstr ""
+
+msgid "Generate random junk parameters."
+msgstr ""
+
+msgid "Hide keys"
+msgstr ""
+
+msgid "History Limit (jobs)"
+msgstr ""
+
+msgid "IP or hostname without port/URL. Requires -P."
+msgstr ""
+
+msgid "IPs or CIDRs (IPv4 >= /20, do not mix IPv4 & IPv6)."
+msgstr ""
+
+msgid "IPv4 CIDR in -target must be /20../32"
+msgstr ""
+
+msgid "Import"
+msgstr ""
+
+msgid "Import /root/warpscout-account.json"
+msgstr ""
+
+msgid "Import JSON"
+msgstr ""
+
+msgid "Import Template JSON"
+msgstr ""
+
+msgid "Imported /root/warpscout-account.json"
+msgstr ""
+
+msgid "Include only nodes in these countries (filters node_country, not seen_as)."
+msgstr ""
+
+msgid "Include only these IATA node codes."
+msgstr ""
+
+msgid "Incompatible with mihomo"
+msgstr ""
+
+msgid "Inspect scan results, filter by exit region (seen_as), copy or download configs."
+msgstr ""
+
+msgid "Install warpscout"
+msgstr ""
+
+msgid "Installation failed: "
+msgstr ""
+
+msgid "Installing..."
+msgstr ""
+
+msgid "Invalid IP/CIDR in -target: "
+msgstr ""
+
+msgid "Invalid JSON"
+msgstr ""
+
+msgid "Items"
+msgstr ""
+
+msgid "Job logs and temporary files"
+msgstr ""
+
+msgid "Job reports (report.txt)"
+msgstr ""
+
+msgid "Junk packet count (1..128)."
+msgstr ""
+
+msgid "Launch Command"
+msgstr ""
+
+msgid "Listen Address (-l)"
+msgstr ""
+
+msgid "Listening on %s exposes an unauthenticated SOCKS5 proxy. Firewall rules will NOT be modified automatically. Continue?"
+msgstr ""
+
+msgid "Loading results..."
+msgstr ""
+
+msgid "Log Limit (KB)"
+msgstr ""
+
+msgid "MASQUE (QUIC)"
+msgstr ""
+
+msgid "MASQUE H2 (TCP)"
+msgstr ""
+
+msgid "MASQUE over HTTP/2 (TCP) with example SNI www.apple.com. Country filtering is not supported for MASQUE."
+msgstr ""
+
+msgid "MASQUE over QUIC with speed test. Country filtering is not supported by warpscout for MASQUE."
+msgstr ""
+
+msgid "MASQUE uses a single exit node per run; country filtering is not supported by warpscout."
+msgstr ""
+
+msgid "Manage WARP account, saved configs, runtime limits, binary updates, and system diagnostics."
+msgstr ""
+
+msgid "Max junk packet size (<= 1280)."
+msgstr ""
+
+msgid "Measure in-tunnel RTT & packet loss; catches mid-stream DPI teardown."
+msgstr ""
+
+msgid "Min junk packet size (<= jmax <= 1280)."
+msgstr ""
+
+msgid "My Template"
+msgstr ""
+
+msgid "N or MIN-MAX (recommended up to 128)."
+msgstr ""
+
+msgid "N or MIN-MAX seconds (>= rekey-after)."
+msgstr ""
+
+msgid "N or MIN-MAX seconds."
+msgstr ""
+
+msgid "N or MIN-MAX."
+msgstr ""
+
+msgid "Name"
+msgstr ""
+
+msgid "New Account (-fresh)"
+msgstr ""
+
+msgid "Next"
+msgstr ""
+
+msgid "No account registered."
+msgstr ""
+
+msgid "No global IPv6 route detected"
+msgstr ""
+
+msgid "No saved configs."
+msgstr ""
+
+msgid "No scan jobs found yet. Run a scan from Overview."
+msgstr ""
+
+msgid "Node and country filters are not supported with MASQUE"
+msgstr ""
+
+msgid "Node country: %s, Seen as: %s"
+msgstr ""
+
+msgid "Non-loopback SOCKS warning"
+msgstr ""
+
+msgid "Not allowed with MASQUE"
+msgstr ""
+
+msgid "Not allowed with MASQUE or -port."
+msgstr ""
+
+msgid "Not installed"
+msgstr ""
+
+msgid "Not registered"
+msgstr ""
+
+msgid "Not supported for MASQUE"
+msgstr ""
+
+msgid "Only for MASQUE"
+msgstr ""
+
+msgid "Only for awg / awg31"
+msgstr ""
+
+msgid "Only for awg31"
+msgstr ""
+
+msgid "Only for find-junk / find-sni"
+msgstr ""
+
+msgid "Open Results"
+msgstr ""
+
+msgid "OpenWrt %s (%s)"
+msgstr ""
+
+msgid "Optional description"
+msgstr ""
+
+msgid "Outer endpoint IP or ip:port for WARP-in-WARP."
+msgstr ""
+
+msgid "Override Go memory limit (e.g. 16MiB, 32MiB)."
+msgstr ""
+
+msgid "Override max execution time (0 = default)."
+msgstr ""
+
+msgid "Overview / Run"
+msgstr ""
+
+msgid "Page %d of %d (%d rows)"
+msgstr ""
+
+msgid "Paste contents of warpscout-account.json:"
+msgstr ""
+
+msgid "Per-request timeout in seconds."
+msgstr ""
+
+msgid "Phase: %s (%d / %d, %d%%)"
+msgstr ""
+
+msgid "Port (-P)"
+msgstr ""
+
+msgid "Presets"
+msgstr ""
+
+msgid "Prev"
+msgstr ""
+
+msgid "Preview"
+msgstr ""
+
+msgid "Probe only this port (0..65535)."
+msgstr ""
+
+msgid "Protocol"
+msgstr ""
+
+msgid "Protocol (-p)"
+msgstr ""
+
+msgid "Proxy Address"
+msgstr ""
+
+msgid "Ranking metric for -best."
+msgstr ""
+
+msgid "Raw Arguments"
+msgstr ""
+
+msgid "Raw stderr"
+msgstr ""
+
+msgid "Register Account"
+msgstr ""
+
+msgid "Registered"
+msgstr ""
+
+msgid "Registered (MASQUE: %s, Outer: %s)"
+msgstr ""
+
+msgid "Remove temporary job files, reports, caches, or stored data. Active job files are never touched."
+msgstr ""
+
+msgid "Requires -P (-tun-ping)"
+msgstr ""
+
+msgid "Requires -gen-i1"
+msgstr ""
+
+msgid "Requires -through"
+msgstr ""
+
+msgid "Reset to defaults"
+msgstr ""
+
+msgid "Restore"
+msgstr ""
+
+msgid "Restore Account JSON"
+msgstr ""
+
+msgid "Results"
+msgstr ""
+
+msgid "Rotate Keys (register)"
+msgstr ""
+
+msgid "Run"
+msgstr ""
+
+msgid "Run WARP endpoint scans, parameter discovery, and manage active tasks."
+msgstr ""
+
+msgid "Running %s..."
+msgstr ""
+
+msgid "Running diagnostics..."
+msgstr ""
+
+msgid "Runtime Limits & Binary Update"
+msgstr ""
+
+msgid "SNI hostname for -gen-i1."
+msgstr ""
+
+msgid "SNI www.apple.com is an example and may not pass DPI; use Find SNI if needed. Country filtering is not supported for MASQUE."
+msgstr ""
+
+msgid "SOCKS Test"
+msgstr ""
+
+msgid "Save"
+msgstr ""
+
+msgid "Save Config"
+msgstr ""
+
+msgid "Save Settings"
+msgstr ""
+
+msgid "Save Template"
+msgstr ""
+
+msgid "Saved Configs (/etc/warpscout/configs/)"
+msgstr ""
+
+msgid "Saved Templates"
+msgstr ""
+
+msgid "Saved as "
+msgstr ""
+
+msgid "Saved configs (/etc/warpscout/configs/)"
+msgstr ""
+
+msgid "Scan Timeout (sec)"
+msgstr ""
+
+msgid "Scan all 256 addresses per subnet (slow)."
+msgstr ""
+
+msgid "Scan inner WARP endpoints through an outer WARP endpoint."
+msgstr ""
+
+msgid "Search IP, node, city..."
+msgstr ""
+
+msgid "Search for a working SNI for MASQUE over HTTP/2 (TCP)."
+msgstr ""
+
+msgid "Search for a working SNI for MASQUE over QUIC."
+msgstr ""
+
+msgid "Select Scan Job"
+msgstr ""
+
+msgid "Select at least one category."
+msgstr ""
+
+msgid "Settings saved."
+msgstr ""
+
+msgid "Show files (%d)"
+msgstr ""
+
+msgid "Show keys"
+msgstr ""
+
+msgid "Size"
+msgstr ""
+
+msgid "Slow"
+msgstr ""
+
+msgid "Start SOCKS"
+msgstr ""
+
+msgid "Start a temporary local SOCKS5 proxy through a WARP endpoint and verify exit connectivity."
+msgstr ""
+
+msgid "Start anyway"
+msgstr ""
+
+msgid "Status"
+msgstr ""
+
+msgid "Step 1: Install warpscout binary"
+msgstr ""
+
+msgid "Step 2: Register WARP account"
+msgstr ""
+
+msgid "Stop"
+msgstr ""
+
+msgid "Stop SOCKS"
+msgstr ""
+
+msgid "Stop signal sent."
+msgstr ""
+
+msgid "Stopping SOCKS proxy..."
+msgstr ""
+
+msgid "Subcommand"
+msgstr ""
+
+msgid "Success threshold 1..100 for find-junk / find-sni."
+msgstr ""
+
+msgid "System"
+msgstr ""
+
+msgid "System Diagnostics"
+msgstr ""
+
+msgid "Table TSV"
+msgstr ""
+
+msgid "Task Timeout (sec)"
+msgstr ""
+
+msgid "Template saved."
+msgstr ""
+
+msgid "Temporary job configs"
+msgstr ""
+
+msgid "Test Exit (ifconfig.co)"
+msgstr ""
+
+msgid "Test failed"
+msgstr ""
+
+msgid "Testing..."
+msgstr ""
+
+msgid "The account file contains private keys and tokens. Keep it secure."
+msgstr ""
+
+msgid "This will overwrite the existing WARP account with a brand new one. Continue?"
+msgstr ""
+
+msgid "Torn Down"
+msgstr ""
+
+msgid "Tuning"
+msgstr ""
+
+msgid "Unterminated quote in command"
+msgstr ""
+
+msgid "Update warpscout"
+msgstr ""
+
+msgid "Updating..."
+msgstr ""
+
+msgid "Use IPv6 endpoint pools."
+msgstr ""
+
+msgid "Validate"
+msgstr ""
+
+msgid "Validation failed: "
+msgstr ""
+
+msgid "Validation passed."
+msgstr ""
+
+msgid "Verify"
+msgstr ""
+
+msgid "Verify endpoint"
+msgstr ""
+
+msgid "Version check cache (/tmp/warpscout-latest-version-*)"
+msgstr ""
+
+msgid "View / Copy Config"
+msgstr ""
+
+msgid "WARNING: You selected WARP Account deletion! You will need to re-register or restore from backup."
+msgstr ""
+
+msgid "WARP Account"
+msgstr ""
+
+msgid "WARP Account (/etc/warpscout/account.json)"
+msgstr ""
+
+msgid "WARP-in-WARP"
+msgstr ""
+
+msgid "WARP-in-WARP native config contains two interfaces in one file; you must split them before importing into a client."
+msgstr ""
+
+msgid "WARPSCOUT — Account, Settings & Diagnostics"
+msgstr ""
+
+msgid "WARPSCOUT — Cleanup"
+msgstr ""
+
+msgid "WARPSCOUT — Custom Template"
+msgstr ""
+
+msgid "WARPSCOUT — Overview & Run"
+msgstr ""
+
+msgid "WARPSCOUT — Results"
+msgstr ""
+
+msgid "WARPSCOUT — SOCKS Test"
+msgstr ""
+
+msgid "Warning: MASQUE exit or node is RU."
+msgstr ""
+
+msgid "Working"
+msgstr ""
+
+msgid "Working / Total"
+msgstr ""
+
+msgid "Your architecture (%s) is not supported by upstream warpscout releases."
+msgstr ""
+
+msgid "curl is not installed on the router. Install curl (opkg install curl / apk add curl) or run from a client:"
+msgstr ""
+
+msgid "no"
+msgstr ""
+
+msgid "usque Command (Native MASQUE)"
+msgstr ""
+
+msgid "warpscout Binary"
+msgstr ""
+
+msgid "warpscout binary is not installed yet. Click below to download and install it."
+msgstr ""
+
+msgid "warpscout installed successfully."
+msgstr ""
+
+msgid "warpscout updated."
+msgstr ""
+
+msgid "yes"
+msgstr ""
+
