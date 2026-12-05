@@ -73,10 +73,10 @@ stop_pid_graceful() {
 	fi
 }
 
-# shellcheck disable=SC2317,SC2329
 cleanup_lock() {
 	if [ -n "$WATCHDOG_PID" ]; then
 		kill "$WATCHDOG_PID" 2>/dev/null || true
+		WATCHDOG_PID=""
 	fi
 	rm -f "$PID_FILE"
 	if [ -f "$LOCK_FILE" ]; then
@@ -157,4 +157,5 @@ elif [ "$JOB_TYPE" = "scan" ] && [ "$EXIT_CODE" -eq 1 ] && [ -f "$STDOUT_FILE" ]
 fi
 
 write_status "$FINAL_STATE" "$EXIT_CODE" "$STARTED_AT" "$FINISHED_AT"
+cleanup_lock
 exit 0
