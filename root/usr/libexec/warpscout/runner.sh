@@ -73,7 +73,7 @@ stop_pid_graceful() {
 	fi
 }
 
-# shellcheck disable=SC2329
+# shellcheck disable=SC2317,SC2329
 cleanup_lock() {
 	if [ -n "$WATCHDOG_PID" ]; then
 		kill "$WATCHDOG_PID" 2>/dev/null || true
