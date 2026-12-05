@@ -325,7 +325,9 @@ install_warpscout_bin() {
 		cp /usr/bin/warpscout "$iwb_bak"
 	fi
 	if ! mv -f "$TMP_DIR/warpscout" /usr/bin/warpscout; then
-		[ -n "$iwb_bak" ] && mv -f "$iwb_bak" /usr/bin/warpscout || true
+		if [ -n "$iwb_bak" ]; then
+			mv -f "$iwb_bak" /usr/bin/warpscout || true
+		fi
 		die "Failed to install /usr/bin/warpscout" "Не удалось установить /usr/bin/warpscout"
 	fi
 	mkdir -p /etc/warpscout
