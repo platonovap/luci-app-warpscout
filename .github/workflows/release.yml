@@ -1,0 +1,66 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x86_64-24.10.8
+            ext: ipk
+            label: openwrt24
+          - arch: x86_64-25.12.6
+            ext: apk
+            label: openwrt25
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build with OpenWrt SDK
+        uses: openwrt/gh-action-sdk@f5813d30eeef3534b58ac7e79c5d8842b6035434
+        env:
+          ARCH: ${{ matrix.arch }}
+          FEEDNAME: custom
+
+      - name: Stage stable asset names
+        run: |
+          mkdir -p dist
+          APP_PKG=$(find bin/packages -name "luci-app-warpscout*.${{ matrix.ext }}" | head -n 1)
+          I18N_PKG=$(find bin/packages -name "luci-i18n-warpscout-ru*.${{ matrix.ext }}" | head -n 1)
+          cp "$APP_PKG" "dist/luci-app-warpscout-${{ matrix.label }}.${{ matrix.ext }}"
+          cp "$I18N_PKG" "dist/luci-i18n-warpscout-ru-${{ matrix.label }}.${{ matrix.ext }}"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist-${{ matrix.label }}
+          path: dist/*
+
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      - name: Prepare release assets & SHA256SUMS
+        run: |
+          cp install.sh artifacts/install.sh
+          (cd artifacts && sha256sum * > SHA256SUMS)
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: artifacts/*
+          generate_release_notes: true
