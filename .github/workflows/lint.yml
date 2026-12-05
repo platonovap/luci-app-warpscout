@@ -1,0 +1,66 @@
+name: Lint and Tests
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install lint tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y shellcheck shfmt gettext
+
+      - name: ShellCheck
+        run: |
+          shellcheck -s sh install.sh \
+            root/usr/libexec/warpscout/runner.sh \
+            root/usr/libexec/warpscout/stop.sh \
+            root/usr/libexec/warpscout/install-bin.sh \
+            tests/mock-warpscout \
+            tests/test_runner.sh \
+            tests/test_presets.sh \
+            tests/test_installer.sh
+
+      - name: shfmt check
+        run: |
+          shfmt -d install.sh \
+            root/usr/libexec/warpscout/runner.sh \
+            root/usr/libexec/warpscout/stop.sh \
+            root/usr/libexec/warpscout/install-bin.sh
+
+      - name: Validate JSON files
+        run: |
+          python3 -c "
+          import glob, json
+          for p in glob.glob('**/*.json', recursive=True):
+              with open(p, 'r', encoding='utf-8') as f:
+                  json.load(f)
+              print('OK:', p)
+          "
+
+      - name: Check JS syntax
+        run: |
+          for f in $(find htdocs -name '*.js'); do
+            node --check "$f"
+          done
+
+      - name: Check PO translations
+        run: |
+          python3 tests/check_po.py
+          msgfmt -c -o /dev/null po/ru/warpscout.po
+
+      - name: Run runner unit tests
+        run: sh tests/test_runner.sh
+
+      - name: Run installer tests
+        run: sh tests/test_installer.sh
+
+      - name: Run preset autotests against real warpscout
+        run: sh tests/test_presets.sh
