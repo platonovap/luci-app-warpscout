@@ -22,7 +22,7 @@ jobs:
             label: openwrt25
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Build with OpenWrt SDK
         uses: openwrt/gh-action-sdk@f5813d30eeef3534b58ac7e79c5d8842b6035434
@@ -38,7 +38,7 @@ jobs:
           cp "$APP_PKG" "dist/luci-app-warpscout-${{ matrix.label }}.${{ matrix.ext }}"
           cp "$I18N_PKG" "dist/luci-i18n-warpscout-ru-${{ matrix.label }}.${{ matrix.ext }}"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: dist-${{ matrix.label }}
           path: dist/*
@@ -47,9 +47,9 @@ jobs:
     needs: build
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           path: artifacts
           merge-multiple: true
