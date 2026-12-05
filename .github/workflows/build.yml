@@ -1,0 +1,35 @@
+name: Build Packages
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x86_64-24.10.8
+            ext: ipk
+            label: openwrt24
+          - arch: x86_64-25.12.6
+            ext: apk
+            label: openwrt25
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build with OpenWrt SDK
+        uses: openwrt/gh-action-sdk@f5813d30eeef3534b58ac7e79c5d8842b6035434
+        env:
+          ARCH: ${{ matrix.arch }}
+          FEEDNAME: custom
+
+      - name: Upload built packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: packages-${{ matrix.label }}
+          path: bin/packages/**/*warpscout*.${{ matrix.ext }}
