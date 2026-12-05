@@ -20,7 +20,7 @@ jobs:
             label: openwrt25
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Build with OpenWrt SDK
         uses: openwrt/gh-action-sdk@f5813d30eeef3534b58ac7e79c5d8842b6035434
@@ -29,7 +29,7 @@ jobs:
           FEEDNAME: custom
 
       - name: Upload built packages
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: packages-${{ matrix.label }}
           path: bin/packages/**/*warpscout*.${{ matrix.ext }}
