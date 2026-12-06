@@ -228,28 +228,33 @@ detect_downloader() {
 fetch_url() {
 	fu_url="$1"
 	fu_out="$2"
+	fu_err="$TMP_DIR/fetch.err"
 	fu_try=0
 	while [ "$fu_try" -lt 3 ]; do
 		fu_try=$((fu_try + 1))
+		: >"$fu_err"
 		case "$DL_TOOL" in
 		curl)
-			if curl -fsSL --connect-timeout 15 --max-time 120 "$fu_url" -o "$fu_out"; then
+			if curl -fsSL --connect-timeout 15 --max-time 120 "$fu_url" -o "$fu_out" 2>"$fu_err"; then
 				return 0
 			fi
 			;;
 		uclient-fetch)
-			if uclient-fetch -q -T 30 -O "$fu_out" "$fu_url"; then
+			if uclient-fetch -T 60 -O "$fu_out" "$fu_url" 2>"$fu_err"; then
 				return 0
 			fi
 			;;
 		wget)
-			if wget -q -T 30 -O "$fu_out" "$fu_url"; then
+			if wget -T 60 -O "$fu_out" "$fu_url" 2>"$fu_err"; then
 				return 0
 			fi
 			;;
 		esac
 		sleep 2
 	done
+	if [ -s "$fu_err" ]; then
+		cat "$fu_err" >&2
+	fi
 	return 1
 }
 
