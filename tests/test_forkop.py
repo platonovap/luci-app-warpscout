@@ -55,6 +55,7 @@ def test_ucode_forkop_logic():
     list_block = src.split('function list_forkop_warp_tunnels()', 1)[1].split('function split_endpoint_addr_port', 1)[0]
     assert 'outbound_jsons' not in list_block, 'list_forkop_warp_tunnels must skip outbound_jsons'
     assert 'endpoint_json' not in list_block, 'list_forkop_warp_tunnels must skip endpoint_json'
+    assert '\\x00' not in src and '\\0]' not in src, 'warpscout.uc must not put NUL bytes inside regex literals'
     print('PASS test_ucode_forkop_logic')
 
 

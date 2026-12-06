@@ -265,10 +265,34 @@ function get_active_job() {
 
 // --- Validation Engine (mirrors 2.4 & 5.2) ---
 
+function has_control_chars(s) {
+	if (type(s) != 'string')
+		return true;
+	let len = length(s);
+	for (let i = 0; i < len; i++) {
+		let c = ord(s, i);
+		if (c < 32 || c == 127)
+			return true;
+	}
+	return false;
+}
+
+function has_newline_or_nul(s) {
+	if (type(s) != 'string')
+		return true;
+	let len = length(s);
+	for (let i = 0; i < len; i++) {
+		let c = ord(s, i);
+		if (c == 0 || c == 10 || c == 13)
+			return true;
+	}
+	return false;
+}
+
 function tokenize_command(str) {
 	if (type(str) != 'string')
 		return { error: 'Command must be a string' };
-	if (match(str, /[\r\n\0]/))
+	if (has_newline_or_nul(str))
 		return { error: 'Control characters and newlines are not allowed' };
 	let tokens = [];
 	let cur = '';
@@ -525,7 +549,7 @@ function validate_args(command, raw_args) {
 
 	for (let i = 0; i < length(tokens); i++) {
 		let t = tokens[i];
-		if (type(t) != 'string' || match(t, /[\x00-\x1f\x7f]/)) {
+		if (has_control_chars(t)) {
 			add_err('args', 'CONTROL_CHAR', 'Control characters are forbidden in arguments');
 			continue;
 		}
@@ -572,7 +596,7 @@ function validate_args(command, raw_args) {
 				}
 				val = tokens[++i];
 			}
-			if (type(val) != 'string' || match(val, /[\x00-\x1f\x7f]/)) {
+			if (has_control_chars(val)) {
 				add_err(fname, 'CONTROL_CHAR', 'Control characters are forbidden');
 				continue;
 			}
@@ -781,9 +805,9 @@ function validate_args(command, raw_args) {
 
 	if (command == 'register') {
 		let px = parsed.x || parsed.proxy;
-		if (px != null && !match(px, /^(https?|socks5h?):\/\/[^\s]+$/))
+		if (px != null && !match(px, /^(https?|socks5h?):\/\/[^ \t\r\n]+$/))
 			add_err('x', 'INVALID_PROXY', '-x (-proxy) must be http(s):// or socks5(h):// URL');
-		if (parsed.relay != null && parsed.relay != 'none' && !match(parsed.relay, /^https?:\/\/[^\s]+$/))
+		if (parsed.relay != null && parsed.relay != 'none' && !match(parsed.relay, /^https?:\/\/[^ \t\r\n]+$/))
 			add_err('relay', 'INVALID_RELAY', '-relay must be http(s):// URL or "none"');
 	}
 
@@ -851,11 +875,11 @@ function get_mem_info() {
 	let total = 0;
 	let avail = 0;
 	for (let line in split(content, '\n')) {
-		let m1 = match(line, /^MemTotal:\s+([0-9]+)/);
+		let m1 = match(line, /^MemTotal:[ \t]+([0-9]+)/);
 		if (m1) total = int(m1[1]);
-		let m2 = match(line, /^MemAvailable:\s+([0-9]+)/);
+		let m2 = match(line, /^MemAvailable:[ \t]+([0-9]+)/);
 		if (m2) avail = int(m2[1]);
-		let m3 = match(line, /^MemFree:\s+([0-9]+)/);
+		let m3 = match(line, /^MemFree:[ \t]+([0-9]+)/);
 		if (m3 && avail == 0) avail = int(m3[1]);
 	}
 	return { total_kb: total, available_kb: avail };
