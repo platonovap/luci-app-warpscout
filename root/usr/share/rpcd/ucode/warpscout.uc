@@ -4,7 +4,7 @@ import * as fs from 'fs';
 import * as uci from 'uci';
 import * as ubus from 'ubus';
 
-const APP_VERSION = '0.1.0';
+const APP_VERSION = '0.1.1';
 const MIN_WARPSCOUT_VERSION = '0.18.0';
 const JOBS_DIR = '/tmp/warpscout/jobs';
 const LOCK_FILE = '/tmp/warpscout/lock';

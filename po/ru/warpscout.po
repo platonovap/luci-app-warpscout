@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: luci-app-warpscout 0.1.0\n"
+"Project-Id-Version: luci-app-warpscout 0.1.1\n"
 "PO-Revision-Date: 2026-12-05 23:00+0400\n"
 "Last-Translator: platonovap\n"
 "Language-Team: Russian\n"
