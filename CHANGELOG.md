@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.2 (2026-12-06)
+
+- Added configurable application logging (`log_level`: `off`, `error`, `warn`, `info`, `debug`) to `/tmp/warpscout/app.log` with log viewer, refresh/copy/clear controls in **Account & Settings**.
+- Wrapped `validate` and `start` RPC handlers with structured exception logging and error reporting, plus `.catch()` RPC error notifications in LuCI views.
+- Replaced `rand()` with built-in `job_seq` counter in `warpscout.uc` so `start` does not fail when `ucode-mod-math` is absent.
+
 ## 0.1.1 (2026-12-06)
 
 - Optimized CI package builds with SDK caching and direct `.ipk`/`.apk` packaging without building OpenWrt runtime dependencies.

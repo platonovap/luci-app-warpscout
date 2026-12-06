@@ -1083,3 +1083,27 @@ msgstr ""
 
 msgid "disabled"
 msgstr ""
+
+msgid "App Log Level"
+msgstr ""
+
+msgid "Application Log"
+msgstr ""
+
+msgid "Clear Log"
+msgstr ""
+
+msgid "Controls logging to /tmp/warpscout/app.log (set \"off\" to disable)."
+msgstr ""
+
+msgid "Off (disabled)"
+msgstr ""
+
+msgid "RPC error: "
+msgstr ""
+
+msgid "Refresh Log"
+msgstr ""
+
+msgid "level"
+msgstr ""

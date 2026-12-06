@@ -298,6 +298,8 @@ return view.extend({
 					return;
 				}
 				attachJob(res.job_id);
+			}).catch(function(err) {
+				ui.addNotification(null, E('p', {}, _('RPC error: ') + (err && err.message ? err.message : String(err))), 'error');
 			});
 		}
 

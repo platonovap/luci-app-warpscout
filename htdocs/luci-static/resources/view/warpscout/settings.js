@@ -163,6 +163,16 @@ return view.extend({
 		var histIn = E('input', { 'type': 'text', 'class': 'cbi-input-text', 'value': uci.get('warpscout', 'main', 'history_limit') || '10' });
 		var logKbIn = E('input', { 'type': 'text', 'class': 'cbi-input-text', 'value': uci.get('warpscout', 'main', 'log_limit_kb') || '2048' });
 		var tScanIn = E('input', { 'type': 'text', 'class': 'cbi-input-text', 'value': uci.get('warpscout', 'main', 'timeout_scan') || '900' });
+		var curLogLvl = uci.get('warpscout', 'main', 'log_level') || 'info';
+		var logLvlSel = E('select', { 'class': 'cbi-input-select' }, [
+			['off', _('Off (disabled)')],
+			['error', 'error'],
+			['warn', 'warn'],
+			['info', 'info'],
+			['debug', 'debug']
+		].map(function(pair) {
+			return E('option', { 'value': pair[0], 'selected': curLogLvl === pair[0] ? 'selected' : null }, pair[1]);
+		}));
 
 		container.appendChild(E('div', { 'class': 'cbi-section' }, [
 			E('h3', {}, _('Runtime Limits & Binary Update')),
@@ -170,6 +180,13 @@ return view.extend({
 			E('div', { 'class': 'cbi-value' }, [E('label', { 'class': 'cbi-value-title' }, _('History Limit (jobs)')), E('div', { 'class': 'cbi-value-field' }, histIn)]),
 			E('div', { 'class': 'cbi-value' }, [E('label', { 'class': 'cbi-value-title' }, _('Log Limit (KB)')), E('div', { 'class': 'cbi-value-field' }, logKbIn)]),
 			E('div', { 'class': 'cbi-value' }, [E('label', { 'class': 'cbi-value-title' }, _('Scan Timeout (sec)')), E('div', { 'class': 'cbi-value-field' }, tScanIn)]),
+			E('div', { 'class': 'cbi-value' }, [
+				E('label', { 'class': 'cbi-value-title' }, _('App Log Level')),
+				E('div', { 'class': 'cbi-value-field' }, [
+					logLvlSel,
+					E('div', { 'class': 'cbi-value-description' }, _('Controls logging to /tmp/warpscout/app.log (set "off" to disable).'))
+				])
+			]),
 			E('div', { 'class': 'ws-actions' }, [
 				E('button', {
 					'class': 'btn cbi-button-apply',
@@ -178,6 +195,7 @@ return view.extend({
 						uci.set('warpscout', 'main', 'history_limit', histIn.value.trim());
 						uci.set('warpscout', 'main', 'log_limit_kb', logKbIn.value.trim());
 						uci.set('warpscout', 'main', 'timeout_scan', tScanIn.value.trim());
+						uci.set('warpscout', 'main', 'log_level', logLvlSel.value);
 						uci.save().then(function() { return uci.apply(); }).then(function() {
 							ui.addNotification(null, E('p', {}, _('Settings saved.')), 'info');
 						});
@@ -245,6 +263,40 @@ return view.extend({
 				copyDiagBtn
 			]),
 			diagOut
+		]));
+
+		// 5. Application Log
+		var appLogPre = E('pre', { 'class': 'ws-log', 'style': 'margin-top:10px; display:none;' });
+		var appLogMeta = E('div', { 'style': 'font-size:0.9em; opacity:0.85; margin-top:6px;' });
+		function loadAppLog() {
+			ws.rpc.getAppLog(32768).then(function(res) {
+				if (!res || !res.ok) return;
+				appLogMeta.textContent = (res.path || '/tmp/warpscout/app.log') + ' (' + ws.formatBytes(res.size || 0) + ', ' + _('level') + ': ' + (res.log_level || 'info') + ')';
+				appLogPre.style.display = '';
+				appLogPre.textContent = res.content || _('(empty)');
+			});
+		}
+
+		container.appendChild(E('div', { 'class': 'cbi-section' }, [
+			E('h3', {}, _('Application Log')),
+			E('div', { 'class': 'ws-actions' }, [
+				E('button', { 'class': 'btn cbi-button-action', 'click': loadAppLog }, _('Refresh Log')),
+				E('button', {
+					'class': 'btn cbi-button-neutral',
+					'click': function() { clip.copy(appLogPre.textContent || '', _('Application Log')); }
+				}, _('Copy Log')),
+				E('button', {
+					'class': 'btn cbi-button-negative',
+					'click': function() {
+						ws.rpc.clearAppLog().then(function() {
+							appLogPre.textContent = _('(empty)');
+							loadAppLog();
+						});
+					}
+				}, _('Clear Log'))
+			]),
+			appLogMeta,
+			appLogPre
 		]));
 
 		return container;

@@ -4,10 +4,13 @@ import * as fs from 'fs';
 import * as uci from 'uci';
 import * as ubus from 'ubus';
 
-const APP_VERSION = '0.1.1';
+const APP_VERSION = '0.1.2';
 const MIN_WARPSCOUT_VERSION = '0.18.0';
 const JOBS_DIR = '/tmp/warpscout/jobs';
 const LOCK_FILE = '/tmp/warpscout/lock';
+const APP_LOG_PATH = '/tmp/warpscout/app.log';
+const APP_LOG_MAX_BYTES = 524288;
+const LOG_LEVELS = { off: 0, error: 1, warn: 2, info: 3, debug: 4 };
 const CONFIGS_DIR = '/etc/warpscout/configs';
 const PRESETS_PATH = '/usr/share/warpscout/presets.json';
 const RUNNER_PATH = '/usr/libexec/warpscout/runner.sh';
@@ -105,8 +108,34 @@ function get_uci_settings() {
 		timeout_find_sni: int(s.timeout_find_sni || 600),
 		timeout_socks: int(s.timeout_socks || 1800),
 		auto_cleanup_days: int(s.auto_cleanup_days || 7),
-		auto_cleanup_count: int(s.auto_cleanup_count || 10)
+		auto_cleanup_count: int(s.auto_cleanup_count || 10),
+		log_level: (s.log_level && LOG_LEVELS[s.log_level] != null) ? s.log_level : 'info'
 	};
+}
+
+function app_log(level, msg) {
+	try {
+		let cfg = get_uci_settings();
+		let cur_lvl = LOG_LEVELS[cfg.log_level] ?? 3;
+		let msg_lvl = LOG_LEVELS[level] ?? 3;
+		if (cur_lvl <= 0 || msg_lvl > cur_lvl)
+			return;
+		ensure_dir('/tmp/warpscout', 0o700);
+		let st = fs.stat(APP_LOG_PATH);
+		if (st && int(st.size || 0) >= APP_LOG_MAX_BYTES) {
+			let old = fs.readfile(APP_LOG_PATH) || '';
+			let keep = substr(old, int(length(old) / 2));
+			fs.writefile(APP_LOG_PATH, keep);
+		}
+		let f = fs.open(APP_LOG_PATH, 'a');
+		if (f) {
+			let tm = localtime();
+			let ts = sprintf('%04d-%02d-%02d %02d:%02d:%02d',
+				tm.year, tm.mon, tm.mday, tm.hour, tm.min, tm.sec);
+			f.write(sprintf('[%s] [%s] %s\n', ts, uc(level), '' + msg));
+			f.close();
+		}
+	} catch (e) {}
 }
 
 function safe_id(str) {
@@ -1505,147 +1534,174 @@ return {
 		validate: {
 			args: { command: 'scan', args: [], args_str: '' },
 			call: function(req) {
-				let raw = (length(req.args.args || []) > 0 || !req.args.args_str)
-					? (req.args.args || [])
-					: req.args.args_str;
-				return validate_args(req.args.command || 'scan', raw);
+				try {
+					let raw = (length(req.args.args || []) > 0 || !req.args.args_str)
+						? (req.args.args || [])
+						: req.args.args_str;
+					app_log('debug', sprintf('RPC validate: command=%s args=%J', req.args.command || 'scan', raw));
+					let res = validate_args(req.args.command || 'scan', raw);
+					if (!res.valid)
+						app_log('warn', sprintf('Validation failed for %s: %J', req.args.command || 'scan', res.errors));
+					return res;
+				} catch (e) {
+					app_log('error', 'Exception in validate: ' + (e.message || e));
+					return { valid: false, argv: [], command: '', errors: [{ field: 'args', code: 'INTERNAL_ERROR', message: '' + (e.message || e) }], warnings: [] };
+				}
 			}
 		},
 
 		start: {
 			args: { command: 'scan', args: [], args_str: '', preset_id: '', timeout: 0, gomemlimit: '' },
 			call: function(req) {
-				let cfg = get_uci_settings();
-				let active = get_active_job();
-				if (active)
-					return { ok: false, error: 'Another job is already running: ' + active.job_id, code: 'LOCKED' };
+				try {
+					app_log('info', sprintf('RPC start: command=%s preset=%s args=%J', req.args.command || 'scan', req.args.preset_id || '', req.args.args));
+					let cfg = get_uci_settings();
+					let active = get_active_job();
+					if (active) {
+						app_log('warn', 'start rejected: active job ' + active.job_id);
+						return { ok: false, error: 'Another job is already running: ' + active.job_id, code: 'LOCKED' };
+					}
 
-				let ver = get_warpscout_version(cfg.binary_path);
-				if (!ver)
-					return { ok: false, error: 'warpscout binary not found at ' + cfg.binary_path, code: 'NO_BINARY' };
-				if (!version_gte(ver, MIN_WARPSCOUT_VERSION))
-					return { ok: false, error: 'warpscout version ' + ver + ' is older than ' + MIN_WARPSCOUT_VERSION, code: 'OLD_BINARY' };
+					let ver = get_warpscout_version(cfg.binary_path);
+					if (!ver) {
+						app_log('error', 'start rejected: binary not found at ' + cfg.binary_path);
+						return { ok: false, error: 'warpscout binary not found at ' + cfg.binary_path, code: 'NO_BINARY' };
+					}
+					if (!version_gte(ver, MIN_WARPSCOUT_VERSION)) {
+						app_log('error', 'start rejected: binary too old: ' + ver);
+						return { ok: false, error: 'warpscout version ' + ver + ' is older than ' + MIN_WARPSCOUT_VERSION, code: 'OLD_BINARY' };
+					}
 
-				let command = req.args.command || 'scan';
-				let raw = (length(req.args.args || []) > 0 || !req.args.args_str)
-					? (req.args.args || [])
-					: req.args.args_str;
-				let val = validate_args(command, raw);
-				if (!val.valid)
-					return { ok: false, error: 'Validation failed', code: 'VALIDATION_ERROR', errors: val.errors };
+					let command = req.args.command || 'scan';
+					let raw = (length(req.args.args || []) > 0 || !req.args.args_str)
+						? (req.args.args || [])
+						: req.args.args_str;
+					let val = validate_args(command, raw);
+					if (!val.valid) {
+						app_log('warn', sprintf('start rejected: validation failed: %J', val.errors));
+						return { ok: false, error: 'Validation failed', code: 'VALIDATION_ERROR', errors: val.errors };
+					}
 
-				// Check account requirements
-				let acc = read_json_file(cfg.account_path);
-				if (command != 'register') {
-					if (!acc)
-						return { ok: false, error: 'WARP account not found at ' + cfg.account_path, code: 'NO_ACCOUNT' };
-					if ((val.proto == 'masque' || val.proto == 'masque-h2') && !acc.masque)
-						return { ok: false, error: 'Account holds no MASQUE device; re-register account', code: 'NO_MASQUE' };
-					if (index(val.command, '-through') >= 0 && !acc.outer && !acc.wg)
-						return { ok: false, error: 'Account missing outer WG credentials for -through', code: 'NO_OUTER' };
-				}
-
-				let tmp_kb = get_df_kb('/tmp');
-				if (tmp_kb != null && tmp_kb < 10240)
-					return { ok: false, error: 'Insufficient free space in /tmp (< 10 MB)', code: 'NO_SPACE' };
-
-				ensure_dir('/etc/warpscout', 0o700);
-				ensure_dir('/tmp/warpscout', 0o700);
-				ensure_dir(JOBS_DIR, 0o700);
-
-				// Enforce history limit before creating new job
-				let existing = list_dir_safe(JOBS_DIR);
-				sort(existing);
-				while (length(existing) >= cfg.history_limit) {
-					let oldest = shift(existing);
-					if (safe_id(oldest))
-						system(['rm', '-rf', JOBS_DIR + '/' + oldest]);
-				}
-
-				job_seq = (job_seq + 1) % 9000;
-				let job_id = sprintf('%d_%d', time(), 1000 + job_seq);
-				let jdir = JOBS_DIR + '/' + job_id;
-				if (!ensure_dir(jdir, 0o700))
-					return { ok: false, error: 'Failed to create job directory', code: 'IO_ERROR' };
-
-				// Build service flags
-				let final_argv = [command, '-a', cfg.account_path];
-				let stdout_file = jdir + '/stdout.log';
-				let conf_file = null;
-
-				if (command == 'scan') {
-					let conf_name = get_conf_filename(val.proto, val.conf_type);
-					conf_file = jdir + '/' + conf_name;
-					stdout_file = jdir + '/stdout.ndjson';
-					push(final_argv, '-stream-json', '-conf', conf_file, '-o', jdir + '/report.txt');
-				} else if (command == 'register' || command == 'find-junk' || command == 'find-sni') {
-					push(final_argv, '-plain');
-				}
-
-				for (let a in val.argv)
-					push(final_argv, a);
-
-				// Determine timeout
-				let timeout = int(req.args.timeout || 0);
-				if (timeout <= 0) {
-					if (command == 'register') timeout = cfg.timeout_register;
-					else if (command == 'find-junk') timeout = cfg.timeout_find_junk;
-					else if (command == 'find-sni') timeout = cfg.timeout_find_sni;
-					else if (command == 'socks') timeout = cfg.timeout_socks;
-					else if (val.is_long) timeout = cfg.timeout_scan_long;
-					else timeout = cfg.timeout_scan;
-				}
-
-				let gomem = (req.args.gomemlimit && match(req.args.gomemlimit, /^[0-9]+(MiB|GiB|KiB)$/))
-					? req.args.gomemlimit : cfg.gomemlimit;
-
-				let meta = {
-					job_id: job_id,
-					type: command,
-					preset_id: req.args.preset_id || '',
-					proto: val.proto,
-					conf_type: val.conf_type,
-					conf_file: conf_file ? fs.basename(conf_file) : null,
-					command: val.command,
-					argv: final_argv,
-					created_at: time()
-				};
-				write_file_atomic(jdir + '/meta.json', sprintf('%J\n', meta), 0o600);
-				write_file_atomic(jdir + '/status.json', sprintf('%J\n', {
-					state: 'queued',
-					exit_code: null,
-					started_at: time(),
-					finished_at: null
-				}), 0o600);
-
-				fs.writefile(jdir + '/argv.list', join('\n', final_argv) + '\n');
-				let env_str = sprintf("BIN='%s'\nJOB_TYPE='%s'\nTIMEOUT=%d\nGOMEMLIMIT='%s'\nLOG_LIMIT_KB=%d\nLOCK_FILE='%s'\nSTDOUT_FILE='%s'\n",
-					cfg.binary_path, command, timeout, gomem, cfg.log_limit_kb, LOCK_FILE, stdout_file);
-				fs.writefile(jdir + '/job.env', env_str);
-
-				write_file_atomic(LOCK_FILE, job_id + '\n' + jdir + '\n', 0o600);
-
-				// Launch via procd if available, fallback to background
-				let conn = ubus.connect();
-				let launched = false;
-				if (conn) {
-					let res = conn.call('service', 'add', {
-						name: 'warpscout_job',
-						instances: {
-							main: {
-								command: [RUNNER_PATH, jdir]
-							}
+					// Check account requirements
+					let acc = read_json_file(cfg.account_path);
+					if (command != 'register') {
+						if (!acc) {
+							app_log('warn', 'start rejected: account missing at ' + cfg.account_path);
+							return { ok: false, error: 'WARP account not found at ' + cfg.account_path, code: 'NO_ACCOUNT' };
 						}
-					});
-					conn.disconnect();
-					if (res != null)
-						launched = true;
-				}
-				if (!launched) {
-					system(['sh', '-c', RUNNER_PATH + ' "$1" >/dev/null 2>&1 &', '_', jdir]);
-				}
+						if ((val.proto == 'masque' || val.proto == 'masque-h2') && !acc.masque)
+							return { ok: false, error: 'Account holds no MASQUE device; re-register account', code: 'NO_MASQUE' };
+						if (index(val.command, '-through') >= 0 && !acc.outer && !acc.wg)
+							return { ok: false, error: 'Account missing outer WG credentials for -through', code: 'NO_OUTER' };
+					}
 
-				return { ok: true, job_id: job_id };
+					let tmp_kb = get_df_kb('/tmp');
+					if (tmp_kb != null && tmp_kb < 10240)
+						return { ok: false, error: 'Insufficient free space in /tmp (< 10 MB)', code: 'NO_SPACE' };
+
+					ensure_dir('/etc/warpscout', 0o700);
+					ensure_dir('/tmp/warpscout', 0o700);
+					ensure_dir(JOBS_DIR, 0o700);
+
+					// Enforce history limit before creating new job
+					let existing = list_dir_safe(JOBS_DIR);
+					sort(existing);
+					while (length(existing) >= cfg.history_limit) {
+						let oldest = shift(existing);
+						if (safe_id(oldest))
+							system(['rm', '-rf', JOBS_DIR + '/' + oldest]);
+					}
+
+					job_seq = (job_seq + 1) % 9000;
+					let job_id = sprintf('%d_%d', time(), 1000 + job_seq);
+					let jdir = JOBS_DIR + '/' + job_id;
+					if (!ensure_dir(jdir, 0o700))
+						return { ok: false, error: 'Failed to create job directory', code: 'IO_ERROR' };
+
+					// Build service flags
+					let final_argv = [command, '-a', cfg.account_path];
+					let stdout_file = jdir + '/stdout.log';
+					let conf_file = null;
+
+					if (command == 'scan') {
+						let conf_name = get_conf_filename(val.proto, val.conf_type);
+						conf_file = jdir + '/' + conf_name;
+						stdout_file = jdir + '/stdout.ndjson';
+						push(final_argv, '-stream-json', '-conf', conf_file, '-o', jdir + '/report.txt');
+					} else if (command == 'register' || command == 'find-junk' || command == 'find-sni') {
+						push(final_argv, '-plain');
+					}
+
+					for (let a in val.argv)
+						push(final_argv, a);
+
+					// Determine timeout
+					let timeout = int(req.args.timeout || 0);
+					if (timeout <= 0) {
+						if (command == 'register') timeout = cfg.timeout_register;
+						else if (command == 'find-junk') timeout = cfg.timeout_find_junk;
+						else if (command == 'find-sni') timeout = cfg.timeout_find_sni;
+						else if (command == 'socks') timeout = cfg.timeout_socks;
+						else if (val.is_long) timeout = cfg.timeout_scan_long;
+						else timeout = cfg.timeout_scan;
+					}
+
+					let gomem = (req.args.gomemlimit && match(req.args.gomemlimit, /^[0-9]+(MiB|GiB|KiB)$/))
+						? req.args.gomemlimit : cfg.gomemlimit;
+
+					let meta = {
+						job_id: job_id,
+						type: command,
+						preset_id: req.args.preset_id || '',
+						proto: val.proto,
+						conf_type: val.conf_type,
+						conf_file: conf_file ? fs.basename(conf_file) : null,
+						command: val.command,
+						argv: final_argv,
+						created_at: time()
+					};
+					write_file_atomic(jdir + '/meta.json', sprintf('%J\n', meta), 0o600);
+					write_file_atomic(jdir + '/status.json', sprintf('%J\n', {
+						state: 'queued',
+						exit_code: null,
+						started_at: time(),
+						finished_at: null
+					}), 0o600);
+
+					fs.writefile(jdir + '/argv.list', join('\n', final_argv) + '\n');
+					let env_str = sprintf("BIN='%s'\nJOB_TYPE='%s'\nTIMEOUT=%d\nGOMEMLIMIT='%s'\nLOG_LIMIT_KB=%d\nLOCK_FILE='%s'\nSTDOUT_FILE='%s'\n",
+						cfg.binary_path, command, timeout, gomem, cfg.log_limit_kb, LOCK_FILE, stdout_file);
+					fs.writefile(jdir + '/job.env', env_str);
+
+					write_file_atomic(LOCK_FILE, job_id + '\n' + jdir + '\n', 0o600);
+
+					// Launch via procd if available, fallback to background
+					let conn = ubus.connect();
+					let launched = false;
+					if (conn) {
+						let res = conn.call('service', 'add', {
+							name: 'warpscout_job',
+							instances: {
+								main: {
+									command: [RUNNER_PATH, jdir]
+								}
+							}
+						});
+						conn.disconnect();
+						if (res != null)
+							launched = true;
+					}
+					if (!launched) {
+						app_log('debug', 'procd launch fallback for job ' + job_id);
+						system(['sh', '-c', RUNNER_PATH + ' "$1" >/dev/null 2>&1 &', '_', jdir]);
+					}
+
+					app_log('info', sprintf('Started job %s (%s, procd=%s)', job_id, command, launched ? 'yes' : 'no'));
+					return { ok: true, job_id: job_id };
+				} catch (e) {
+					app_log('error', 'Exception in start: ' + (e.message || e));
+					return { ok: false, error: 'Internal error: ' + (e.message || e), code: 'INTERNAL_ERROR' };
+				}
 			}
 		},
 
@@ -2336,6 +2392,9 @@ return {
 					conn.disconnect();
 				}
 
+				app_log('info', sprintf('Applied awg31 settings to Forkop tunnel %s (%s:%d, reloaded=%s)',
+					tunnel_id, data.address, data.port, reloaded ? 'yes' : 'no'));
+
 				return {
 					ok: true,
 					tunnel_id: tunnel_id,
@@ -2346,6 +2405,40 @@ return {
 					reloaded: reloaded,
 					reload_output: reload_output
 				};
+			}
+		},
+
+		get_app_log: {
+			args: { tail_bytes: 32768 },
+			call: function(req) {
+				let cfg = get_uci_settings();
+				let st = fs.stat(APP_LOG_PATH);
+				let max_bytes = int(req.args.tail_bytes || 32768);
+				if (max_bytes < 1024 || max_bytes > 131072) max_bytes = 32768;
+				let content = '';
+				let size = st ? int(st.size || 0) : 0;
+				if (st && size > 0) {
+					let f = fs.open(APP_LOG_PATH, 'r');
+					if (f) {
+						if (size > max_bytes) f.seek(size - max_bytes);
+						content = f.read(max_bytes) || '';
+						f.close();
+					}
+				}
+				return {
+					ok: true,
+					log_level: cfg.log_level,
+					path: APP_LOG_PATH,
+					size: size,
+					content: content
+				};
+			}
+		},
+
+		clear_app_log: {
+			call: function() {
+				fs.unlink(APP_LOG_PATH);
+				return { ok: true };
 			}
 		}
 	}

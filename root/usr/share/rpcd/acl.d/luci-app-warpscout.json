@@ -14,7 +14,8 @@
 					"cleanup_preview",
 					"account_info",
 					"forkop_info",
-					"forkop_preview"
+					"forkop_preview",
+					"get_app_log"
 				]
 			},
 			"uci": [ "warpscout" ]
@@ -35,7 +36,8 @@
 					"account_restore",
 					"account_import",
 					"socks_test",
-					"forkop_apply"
+					"forkop_apply",
+					"clear_app_log"
 				]
 			},
 			"uci": [ "warpscout" ]

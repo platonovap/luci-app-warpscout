@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: luci-app-warpscout 0.1.1\n"
+"Project-Id-Version: luci-app-warpscout 0.1.2\n"
 "PO-Revision-Date: 2026-12-05 23:00+0400\n"
 "Last-Translator: platonovap\n"
 "Language-Team: Russian\n"
@@ -1090,3 +1090,27 @@ msgstr "Обнаружен конфиг WARP-in-WARP: будут примене�
 
 msgid "disabled"
 msgstr "отключён"
+
+msgid "App Log Level"
+msgstr "Уровень логирования"
+
+msgid "Application Log"
+msgstr "Журнал приложения"
+
+msgid "Clear Log"
+msgstr "Очистить журнал"
+
+msgid "Controls logging to /tmp/warpscout/app.log (set \"off\" to disable)."
+msgstr "Управляет записью в /tmp/warpscout/app.log (выберите «Выключено» для отключения)."
+
+msgid "Off (disabled)"
+msgstr "Выключено (откл.)"
+
+msgid "RPC error: "
+msgstr "Ошибка RPC: "
+
+msgid "Refresh Log"
+msgstr "Обновить журнал"
+
+msgid "level"
+msgstr "уровень"

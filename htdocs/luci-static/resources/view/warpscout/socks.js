@@ -91,6 +91,8 @@ return view.extend({
 				pollSocks().then(function() {
 					pollFn = poll.add(pollSocks, 2);
 				});
+			}).catch(function(err) {
+				ui.addNotification(null, E('p', {}, _('RPC error: ') + (err && err.message ? err.message : String(err))), 'error');
 			});
 		}
 

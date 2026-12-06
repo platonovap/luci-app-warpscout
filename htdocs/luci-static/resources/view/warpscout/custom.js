@@ -308,6 +308,8 @@ return view.extend({
 								var msg = (res && res.errors || []).map(function(e) { return e.message; }).join('; ');
 								ui.addNotification(null, E('p', {}, _('Validation failed: ') + msg), 'error');
 							}
+						}).catch(function(err) {
+							ui.addNotification(null, E('p', {}, _('RPC error: ') + (err && err.message ? err.message : String(err))), 'error');
 						});
 					}
 				}, _('Validate')),
@@ -320,6 +322,8 @@ return view.extend({
 							} else {
 								ui.addNotification(null, E('p', {}, _('Failed to start: ') + ((res && res.error) || 'unknown')), 'error');
 							}
+						}).catch(function(err) {
+							ui.addNotification(null, E('p', {}, _('RPC error: ') + (err && err.message ? err.message : String(err))), 'error');
 						});
 					}
 				}, _('Run')),

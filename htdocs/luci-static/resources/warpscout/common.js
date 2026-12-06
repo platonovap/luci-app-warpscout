@@ -27,6 +27,8 @@ var callSocksTest = rpc.declare({ object: 'luci.warpscout', method: 'socks_test'
 var callForkopInfo = rpc.declare({ object: 'luci.warpscout', method: 'forkop_info', expect: {} });
 var callForkopPreview = rpc.declare({ object: 'luci.warpscout', method: 'forkop_preview', params: ['job_id', 'artifact', 'endpoint'], expect: {} });
 var callForkopApply = rpc.declare({ object: 'luci.warpscout', method: 'forkop_apply', params: ['job_id', 'artifact', 'tunnel_id', 'endpoint', 'reload'], expect: {} });
+var callGetAppLog = rpc.declare({ object: 'luci.warpscout', method: 'get_app_log', params: ['tail_bytes'], expect: {} });
+var callClearAppLog = rpc.declare({ object: 'luci.warpscout', method: 'clear_app_log', expect: {} });
 
 return baseclass.extend({
 	rpc: {
@@ -54,7 +56,9 @@ return baseclass.extend({
 		socksTest: callSocksTest,
 		forkopInfo: callForkopInfo,
 		forkopPreview: callForkopPreview,
-		forkopApply: callForkopApply
+		forkopApply: callForkopApply,
+		getAppLog: callGetAppLog,
+		clearAppLog: callClearAppLog
 	},
 
 	parseNdjson: function(prevBuf, chunk, isEof) {
