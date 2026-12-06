@@ -957,7 +957,7 @@ function get_forkop_version() {
 			supported: false
 		};
 	}
-	let p = fs.popen(FORKOP_BIN + ' show_version 2>/dev/null', 'r');
+	let p = fs.popen(FORKOP_BIN + ' show_version </dev/null 2>/dev/null', 'r');
 	if (!p) {
 		return {
 			installed: true,
@@ -1003,19 +1003,15 @@ function check_forkop_uncommitted(ubus_rpc_session) {
 			push(sources, 'uci_cursor');
 	} catch (e) {}
 
-	let conn = ubus.connect();
-	if (conn) {
-		try {
-			let r1 = conn.call('uci', 'changes', { config: 'forkop' });
-			if (r1 && type(r1.changes) == 'array' && length(r1.changes) > 0)
-				push(sources, 'ubus_uci');
-			if (type(ubus_rpc_session) == 'string' && length(ubus_rpc_session) > 0 && match(ubus_rpc_session, /^[A-Za-z0-9]+$/)) {
-				let r2 = conn.call('uci', 'changes', { config: 'forkop', ubus_rpc_session: ubus_rpc_session });
-				if (r2 && type(r2.changes) == 'array' && length(r2.changes) > 0)
-					push(sources, 'luci_session');
+	// Check rpcd per-session UCI delta files directly on disk (never call ubus 'uci' from inside rpcd: single-threaded deadlock!)
+	if (type(ubus_rpc_session) == 'string' && length(ubus_rpc_session) > 0 && match(ubus_rpc_session, /^[A-Za-z0-9]+$/)) {
+		for (let p in ['/var/run/rpcd-uci-' + ubus_rpc_session + '/forkop', '/tmp/run/rpcd-uci-' + ubus_rpc_session + '/forkop']) {
+			let sst = fs.stat(p);
+			if (sst && int(sst.size || 0) > 0) {
+				push(sources, 'luci_session');
+				break;
 			}
-		} catch (e) {}
-		conn.disconnect();
+		}
 	}
 
 	return {

@@ -56,6 +56,7 @@ def test_ucode_forkop_logic():
     assert 'outbound_jsons' not in list_block, 'list_forkop_warp_tunnels must skip outbound_jsons'
     assert 'endpoint_json' not in list_block, 'list_forkop_warp_tunnels must skip endpoint_json'
     assert '\\x00' not in src and '\\0]' not in src, 'warpscout.uc must not put NUL bytes inside regex literals'
+    assert "conn.call('uci'" not in src, 'warpscout.uc must not call ubus uci from inside rpcd (self-deadlock)'
     print('PASS test_ucode_forkop_logic')
 
 
