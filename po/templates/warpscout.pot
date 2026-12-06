@@ -1113,3 +1113,87 @@ msgstr ""
 
 msgid "Task state: %s"
 msgstr ""
+
+msgid "Failed"
+msgstr ""
+
+msgid "Find Junk"
+msgstr ""
+
+msgid "Interrupted"
+msgstr ""
+
+msgid "Last Task"
+msgstr ""
+
+msgid "Measuring speed"
+msgstr ""
+
+msgid "No results"
+msgstr ""
+
+msgid "Probing ports"
+msgstr ""
+
+msgid "Queued"
+msgstr ""
+
+msgid "Register"
+msgstr ""
+
+msgid "Running"
+msgstr ""
+
+msgid "SOCKS"
+msgstr ""
+
+msgid "Scan"
+msgstr ""
+
+msgid "Stopped"
+msgstr ""
+
+msgid "Success"
+msgstr ""
+
+msgid "Testing tunnels"
+msgstr ""
+
+msgid "Timeout"
+msgstr ""
+
+msgid "m"
+msgstr ""
+
+msgid "s"
+msgstr ""
+
+msgid "App update failed: "
+msgstr ""
+
+msgid "Checking for updates..."
+msgstr ""
+
+msgid "Connection lost while restarting rpcd. Reload the page and log in again."
+msgstr ""
+
+msgid "Installing v%s..."
+msgstr ""
+
+msgid "Log out now"
+msgstr ""
+
+msgid "Timed out waiting for app update completion."
+msgstr ""
+
+msgid "Update Complete"
+msgstr ""
+
+msgid "Update luci-app-warpscout"
+msgstr ""
+
+msgid "luci-app-warpscout is already up to date (v%s)."
+msgstr ""
+
+msgid "luci-app-warpscout updated to v%s. You will be logged out of LuCI now; please log in again."
+msgstr ""

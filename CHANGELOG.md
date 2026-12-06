@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.3 (2026-12-06)
+
+- Fixed `LuCI.poll.remove()` error when starting tasks in Overview and SOCKS Test views.
+- Fixed `rpcd` self-deadlock when checking Forkop uncommitted UCI changes (`ubus` `uci.changes` replaced with direct file/libuci checks).
+- Optimized Results tab loading with a single `get_job_result` RPC call, non-blocking Forkop status loading, and `fetchFullArtifact` loop guard.
+- Changed presets layout to full-width 4-line rows and prioritized Forkop-ready `awg31` presets at the top.
+- Improved Active/Last Task header layout and completed Russian translations for task commands, states, phases, and duration units.
+
 ## 0.1.2 (2026-12-06)
 
 - Added configurable application logging (`log_level`: `off`, `error`, `warn`, `info`, `debug`) to `/tmp/warpscout/app.log` with log viewer, refresh/copy/clear controls in **Account & Settings**.

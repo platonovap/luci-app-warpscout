@@ -23,6 +23,7 @@ jobs:
             root/usr/libexec/warpscout/runner.sh \
             root/usr/libexec/warpscout/stop.sh \
             root/usr/libexec/warpscout/install-bin.sh \
+            root/usr/libexec/warpscout/update-app.sh \
             tests/mock-warpscout \
             tests/test_runner.sh \
             tests/test_presets.sh \
@@ -34,7 +35,8 @@ jobs:
           shfmt -d install.sh \
             root/usr/libexec/warpscout/runner.sh \
             root/usr/libexec/warpscout/stop.sh \
-            root/usr/libexec/warpscout/install-bin.sh
+            root/usr/libexec/warpscout/install-bin.sh \
+            root/usr/libexec/warpscout/update-app.sh
 
       - name: Validate JSON files
         run: |

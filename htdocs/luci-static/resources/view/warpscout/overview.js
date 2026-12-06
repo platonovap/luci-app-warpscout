@@ -100,7 +100,7 @@ return view.extend({
 		// Active / Last Job Panel
 		var jobSection = E('div', { 'class': 'cbi-section', 'style': 'display:none;' });
 		var jobTitle = E('h3', {}, _('Active Task'));
-		var jobMetaEl = E('div', { 'class': 'ws-actions' });
+		var jobMetaEl = E('div', { 'class': 'ws-task-badges' });
 		var jobProgressText = E('div', { 'style': 'margin-top:6px; font-weight:600;' });
 		var jobProgressBar = E('div', { 'class': 'ws-progress-bar', 'style': 'width:0%;' });
 		var jobProgressWrap = E('div', { 'class': 'ws-progress-wrap' }, jobProgressBar);
@@ -129,9 +129,13 @@ return view.extend({
 			'style': 'display:none;'
 		}, _('Open Results'));
 
+		var jobHeader = E('div', { 'class': 'ws-task-header' }, [
+			jobMetaEl,
+			E('div', { 'class': 'ws-actions', 'style': 'margin-top:0;' }, [stopBtn, openResultsBtn])
+		]);
+
 		jobSection.appendChild(jobTitle);
-		jobSection.appendChild(E('div', { 'class': 'ws-actions' }, [stopBtn, openResultsBtn]));
-		jobSection.appendChild(jobMetaEl);
+		jobSection.appendChild(jobHeader);
 		jobSection.appendChild(jobProgressText);
 		jobSection.appendChild(jobProgressWrap);
 		jobSection.appendChild(jobFindResult);
@@ -140,17 +144,23 @@ return view.extend({
 		jobSection.appendChild(jobStderrWrap);
 		container.appendChild(jobSection);
 
+		var allPresets = presetsData.presets || [];
+		var presetNameMap = {};
+		for (var pi = 0; pi < allPresets.length; pi++) {
+			presetNameMap[allPresets[pi].id] = _(allPresets[pi].name);
+		}
+
 		var currentJobId = null;
 		var currentOffset = 0;
 		var ndjsonBuf = '';
 		var foundEndpointsCount = 0;
 		var lastPhase = '';
-		var pollFn = null;
+		var isPolling = false;
 
 		function stopPolling() {
-			if (pollFn) {
-				poll.remove(pollFn);
-				pollFn = null;
+			if (isPolling) {
+				isPolling = false;
+				try { poll.remove(updateJobOnce); } catch (e) {}
 			}
 		}
 
@@ -166,13 +176,16 @@ return view.extend({
 					? (st.finished_at - (st.started_at || meta.created_at))
 					: (Math.floor(Date.now() / 1000) - (st.started_at || meta.created_at));
 
+				var cmdLabel = ws.translateCommand(meta.type);
+				var presetLabel = meta.preset_id ? (presetNameMap[meta.preset_id] || meta.preset_id) : '';
 				jobMetaEl.innerHTML = '';
-				jobMetaEl.appendChild(E('span', { 'class': 'ws-badge ws-badge-info' }, meta.type + (meta.preset_id ? ' (' + meta.preset_id + ')' : '')));
+				jobMetaEl.appendChild(E('span', { 'class': 'ws-badge ws-badge-info' }, cmdLabel + (presetLabel ? ' — ' + presetLabel : '')));
 				var stClass = st.state === 'success' ? 'ws-badge-ok' : ((st.state === 'running' || st.state === 'queued') ? 'ws-badge-info' : 'ws-badge-err');
-				jobMetaEl.appendChild(E('span', { 'class': 'ws-badge ' + stClass }, st.state));
-				jobMetaEl.appendChild(E('span', {}, _('Elapsed: ') + ws.formatDuration(elapsed)));
+				jobMetaEl.appendChild(E('span', { 'class': 'ws-badge ' + stClass }, ws.translateState(st.state)));
+				jobMetaEl.appendChild(E('span', { 'style': 'font-size:0.92em; opacity:0.9;' }, _('Elapsed: ') + ws.formatDuration(elapsed)));
 
 				var isRunning = (st.state === 'running' || st.state === 'queued');
+				jobTitle.textContent = isRunning ? _('Active Task') : _('Last Task');
 				stopBtn.style.display = isRunning ? '' : 'none';
 				stopBtn.disabled = false;
 
@@ -185,7 +198,7 @@ return view.extend({
 							lastPhase = ev.phase;
 							var pct = ev.total > 0 ? Math.min(100, Math.round((ev.done / ev.total) * 100)) : 0;
 							jobProgressBar.style.width = pct + '%';
-							jobProgressText.textContent = _('Phase: %s (%d / %d, %d%%)').format(ev.phase, ev.done, ev.total, pct);
+							jobProgressText.textContent = _('Phase: %s (%d / %d, %d%%)').format(ws.translatePhase(ev.phase), ev.done, ev.total, pct);
 						} else if (ev.event === 'endpoint') {
 							foundEndpointsCount++;
 							var ep = ev.endpoint;
@@ -208,9 +221,9 @@ return view.extend({
 					jobProgressWrap.style.display = isRunning ? '' : 'none';
 					if (isRunning) {
 						jobProgressBar.style.width = '100%';
-						jobProgressText.textContent = _('Running %s...').format(meta.type);
+						jobProgressText.textContent = _('Running %s...').format(ws.translateCommand(meta.type));
 					} else {
-						jobProgressText.textContent = _('Finished (%s)').format(st.state);
+						jobProgressText.textContent = _('Finished (%s)').format(ws.translateState(st.state));
 						if ((meta.type === 'find-junk' || meta.type === 'find-sni') && st.state === 'success') {
 							var parsedFind = ws.parseFindOutput(meta.type, jobLogEl.textContent);
 							if (parsedFind.raw) {
@@ -268,6 +281,7 @@ return view.extend({
 				if (!isRunning && res.eof) {
 					stopPolling();
 				}
+				return isRunning || !res.eof;
 			});
 		}
 
@@ -286,8 +300,11 @@ return view.extend({
 			jobProgressWrap.style.display = '';
 			jobSection.style.display = '';
 
-			updateJobOnce().then(function() {
-				pollFn = poll.add(updateJobOnce, 2);
+			updateJobOnce().then(function(needMore) {
+				if (needMore && !isPolling) {
+					isPolling = true;
+					poll.add(updateJobOnce, 2);
+				}
 			});
 		}
 
@@ -313,9 +330,8 @@ return view.extend({
 		var presetsSection = E('div', { 'class': 'cbi-section' }, [
 			E('h3', {}, _('Presets'))
 		]);
-		var grid = E('div', { 'class': 'ws-grid' });
+		var grid = E('div', { 'class': 'ws-list' });
 
-		var allPresets = presetsData.presets || [];
 		for (var i = 0; i < allPresets.length; i++) {
 			(function(p) {
 				var endpointInput = null;
@@ -323,14 +339,18 @@ return view.extend({
 				if (p.slow)
 					badges.push(E('span', { 'class': 'ws-badge ws-badge-warn' }, _('Slow')));
 
+				var descLines = [
+					E('span', {}, _(p.description)),
+					p.warning ? E('div', { 'class': 'ws-badge ws-badge-warn', 'style': 'white-space:normal; margin-top:4px;' }, _(p.warning)) : null
+				].filter(Boolean);
+
 				var cmdStr = 'warpscout ' + p.command + ' ' + (p.args || []).join(' ');
 				var cardBody = [
 					E('div', { 'class': 'ws-card-title' }, [
 						E('span', {}, _(p.name)),
 						E('span', {}, badges)
 					]),
-					E('div', { 'style': 'font-size:0.9em; opacity:0.85;' }, _(p.description)),
-					p.warning ? E('div', { 'class': 'ws-badge ws-badge-warn', 'style': 'white-space:normal;' }, _(p.warning)) : null,
+					E('div', { 'style': 'font-size:0.9em; opacity:0.88;' }, descLines),
 					E('div', { 'class': 'ws-cmd' }, cmdStr)
 				];
 

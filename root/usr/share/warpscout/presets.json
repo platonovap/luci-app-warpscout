@@ -1,6 +1,24 @@
 {
 	"presets": [
 		{
+			"id": "awg31",
+			"name": "AWG 3.1 without RU + speed",
+			"description": "AmneziaWG 3.1 with padding and speed test. Requires AWG 3.1 client (e.g. mihomo >= 1.19.34).",
+			"command": "scan",
+			"args": ["-p", "awg31", "-P", "-speed", "-exclude-country", "RU"],
+			"slow": true,
+			"warning": "Client must support AmneziaWG 3.1 (mihomo >= 1.19.34). Keep padding <= 128 and reject-after >= rekey-after."
+		},
+		{
+			"id": "awg31-quic",
+			"name": "AWG 3.1 + QUIC",
+			"description": "AmneziaWG 3.1 with QUIC I1 disguise and speed test, excluding RU nodes.",
+			"command": "scan",
+			"args": ["-p", "awg31", "-P", "-gen-i1", "quic", "-speed", "-exclude-country", "RU"],
+			"slow": true,
+			"warning": "Client must support AmneziaWG 3.1 (mihomo >= 1.19.34)."
+		},
+		{
 			"id": "awg-quick",
 			"name": "AWG: Quick",
 			"description": "Fast AmneziaWG scan with in-tunnel ping check.",
@@ -25,14 +43,6 @@
 			"slow": true
 		},
 		{
-			"id": "awg-no-dme",
-			"name": "AWG without DME node",
-			"description": "AmneziaWG scan excluding Moscow (DME) node.",
-			"command": "scan",
-			"args": ["-p", "awg", "-P", "-exclude-node", "DME"],
-			"slow": false
-		},
-		{
 			"id": "awg-quic",
 			"name": "AWG: QUIC disguise",
 			"description": "AmneziaWG with QUIC I1 signature packet and speed test, excluding RU nodes.",
@@ -49,22 +59,29 @@
 			"slow": true
 		},
 		{
-			"id": "awg31",
-			"name": "AWG 3.1 without RU + speed",
-			"description": "AmneziaWG 3.1 with padding and speed test. Requires AWG 3.1 client (e.g. mihomo >= 1.19.34).",
+			"id": "awg-no-dme",
+			"name": "AWG without DME node",
+			"description": "AmneziaWG scan excluding Moscow (DME) node.",
 			"command": "scan",
-			"args": ["-p", "awg31", "-P", "-speed", "-exclude-country", "RU"],
-			"slow": true,
-			"warning": "Client must support AmneziaWG 3.1 (mihomo >= 1.19.34). Keep padding <= 128 and reject-after >= rekey-after."
+			"args": ["-p", "awg", "-P", "-exclude-node", "DME"],
+			"slow": false
 		},
 		{
-			"id": "awg31-quic",
-			"name": "AWG 3.1 + QUIC",
-			"description": "AmneziaWG 3.1 with QUIC I1 disguise and speed test, excluding RU nodes.",
+			"id": "awg-full",
+			"name": "AWG: Full scan",
+			"description": "Full scan of all 256 addresses per subnet with conservative -jt 4 for routers.",
 			"command": "scan",
-			"args": ["-p", "awg31", "-P", "-gen-i1", "quic", "-speed", "-exclude-country", "RU"],
-			"slow": true,
-			"warning": "Client must support AmneziaWG 3.1 (mihomo >= 1.19.34)."
+			"args": ["-p", "awg", "-P", "-f", "-jt", "4", "-exclude-country", "RU"],
+			"slow": true
+		},
+		{
+			"id": "awg-ipv6",
+			"name": "AWG IPv6 without RU",
+			"description": "AmneziaWG scan over IPv6 endpoint pools, excluding RU nodes.",
+			"command": "scan",
+			"args": ["-p", "awg", "-P", "-6", "-exclude-country", "RU"],
+			"slow": false,
+			"requires_ipv6": true
 		},
 		{
 			"id": "masque",
@@ -84,23 +101,6 @@
 			"slow": true,
 			"warning": "SNI www.apple.com is an example and may not pass DPI; use Find SNI if needed. Country filtering is not supported for MASQUE.",
 			"action_hint": "find-sni-h2"
-		},
-		{
-			"id": "awg-ipv6",
-			"name": "AWG IPv6 without RU",
-			"description": "AmneziaWG scan over IPv6 endpoint pools, excluding RU nodes.",
-			"command": "scan",
-			"args": ["-p", "awg", "-P", "-6", "-exclude-country", "RU"],
-			"slow": false,
-			"requires_ipv6": true
-		},
-		{
-			"id": "awg-full",
-			"name": "AWG: Full scan",
-			"description": "Full scan of all 256 addresses per subnet with conservative -jt 4 for routers.",
-			"command": "scan",
-			"args": ["-p", "awg", "-P", "-f", "-jt", "4", "-exclude-country", "RU"],
-			"slow": true
 		},
 		{
 			"id": "find-junk",

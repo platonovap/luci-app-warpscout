@@ -35,7 +35,7 @@ return view.extend({
 		var jobSelect = E('select', { 'class': 'cbi-input-select' }, jobs.map(function(j) {
 			var dt = new Date((j.created_at || 0) * 1000).toLocaleString();
 			return E('option', { 'value': j.job_id, 'selected': j.job_id === selectedId ? 'selected' : null },
-				dt + ' — ' + (j.preset_id || j.proto || 'scan') + ' (' + j.state + ')');
+				dt + ' — ' + (j.preset_id || j.proto || 'scan') + ' (' + ws.translateState(j.state) + ')');
 		}));
 
 		var contentArea = E('div', { 'style': 'margin-top:12px;' });

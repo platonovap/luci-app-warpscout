@@ -30,6 +30,8 @@ var callForkopPreview = rpc.declare({ object: 'luci.warpscout', method: 'forkop_
 var callForkopApply = rpc.declare({ object: 'luci.warpscout', method: 'forkop_apply', params: ['job_id', 'artifact', 'tunnel_id', 'endpoint', 'reload'], expect: {} });
 var callGetAppLog = rpc.declare({ object: 'luci.warpscout', method: 'get_app_log', params: ['tail_bytes'], expect: {} });
 var callClearAppLog = rpc.declare({ object: 'luci.warpscout', method: 'clear_app_log', expect: {} });
+var callUpdateApp = rpc.declare({ object: 'luci.warpscout', method: 'update_app', expect: {} });
+var callUpdateAppStatus = rpc.declare({ object: 'luci.warpscout', method: 'update_app_status', expect: {} });
 
 return baseclass.extend({
 	rpc: {
@@ -60,7 +62,9 @@ return baseclass.extend({
 		forkopPreview: callForkopPreview,
 		forkopApply: callForkopApply,
 		getAppLog: callGetAppLog,
-		clearAppLog: callClearAppLog
+		clearAppLog: callClearAppLog,
+		updateApp: callUpdateApp,
+		updateAppStatus: callUpdateAppStatus
 	},
 
 	parseNdjson: function(prevBuf, chunk, isEof) {
@@ -134,7 +138,41 @@ return baseclass.extend({
 		var s = Math.max(0, Math.floor(sec || 0));
 		var m = Math.floor(s / 60);
 		var rem = s % 60;
-		return (m > 0 ? m + 'm ' : '') + rem + 's';
+		return (m > 0 ? m + ' ' + _('m') + ' ' : '') + rem + ' ' + _('s');
+	},
+
+	translateState: function(state) {
+		var map = {
+			'queued': _('Queued'),
+			'running': _('Running'),
+			'success': _('Success'),
+			'no_result': _('No results'),
+			'failed': _('Failed'),
+			'stopped': _('Stopped'),
+			'timeout': _('Timeout'),
+			'interrupted': _('Interrupted')
+		};
+		return map[state] || state || '-';
+	},
+
+	translateCommand: function(cmd) {
+		var map = {
+			'scan': _('Scan'),
+			'register': _('Register'),
+			'find-junk': _('Find Junk'),
+			'find-sni': _('Find SNI'),
+			'socks': _('SOCKS')
+		};
+		return map[cmd] || cmd || '-';
+	},
+
+	translatePhase: function(phase) {
+		var map = {
+			'ports': _('Probing ports'),
+			'tunnels': _('Testing tunnels'),
+			'speed': _('Measuring speed')
+		};
+		return map[phase] || phase || '-';
 	},
 
 	downloadBlob: function(filename, content) {
@@ -171,6 +209,9 @@ return baseclass.extend({
 		style.id = 'warpscout-styles';
 		style.textContent = [
 			'.ws-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; margin-top: 10px; }',
+			'.ws-list { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }',
+			'.ws-task-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border-radius: 6px; border: 1px solid rgba(128,128,128,0.28); background: rgba(128,128,128,0.05); margin-bottom: 8px; }',
+			'.ws-task-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }',
 			'.ws-card { border: 1px solid rgba(128,128,128,0.28); border-radius: 6px; padding: 12px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; background: rgba(128,128,128,0.04); }',
 			'.ws-card-title { font-weight: 600; font-size: 1.05em; display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }',
 			'.ws-badge { display: inline-block; padding: 2px 7px; border-radius: 4px; font-size: 0.78em; font-weight: 600; }',

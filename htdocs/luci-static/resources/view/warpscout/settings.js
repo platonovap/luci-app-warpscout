@@ -213,7 +213,78 @@ return view.extend({
 							else ui.addNotification(null, E('p', {}, (r && (r.output || r.error)) || 'Update failed'), 'error');
 						});
 					}
-				}, _('Update warpscout') + (status.warpscout_version ? ' (v' + status.warpscout_version + ')' : ''))
+				}, _('Update warpscout') + (status.warpscout_version ? ' (v' + status.warpscout_version + ')' : '')),
+				E('button', {
+					'class': 'btn cbi-button-action',
+					'click': function(ev) {
+						var btn = ev.target;
+						var origLabel = _('Update luci-app-warpscout') + (status.app_version ? ' (v' + status.app_version + ')' : '');
+						btn.disabled = true;
+						btn.textContent = _('Checking for updates...');
+						ws.rpc.updateApp().then(function(r) {
+							if (!r || !r.ok) {
+								btn.disabled = false;
+								btn.textContent = origLabel;
+								ui.addNotification(null, E('p', {}, _('App update failed: ') + ((r && r.error) || 'unknown')), 'error');
+								return;
+							}
+							if (r.up_to_date) {
+								btn.disabled = false;
+								btn.textContent = origLabel;
+								ui.addNotification(null, E('p', {}, _('luci-app-warpscout is already up to date (v%s).').format(r.version)), 'info');
+								return;
+							}
+							var targetVer = r.version;
+							btn.textContent = _('Installing v%s...').format(targetVer);
+							var tries = 0;
+							function pollUpdate() {
+								tries++;
+								setTimeout(function() {
+									ws.rpc.updateAppStatus().then(function(st) {
+										if (st && (st.state === 'ok' || (targetVer && st.current_version === targetVer))) {
+											ui.showModal(_('Update Complete'), [
+												E('p', {}, _('luci-app-warpscout updated to v%s. You will be logged out of LuCI now; please log in again.').format(targetVer)),
+												E('div', { 'class': 'right' }, [
+													E('button', {
+														'class': 'btn cbi-button-apply',
+														'click': function() { window.location.href = L.url('admin/logout'); }
+													}, _('Log out now'))
+												])
+											]);
+											setTimeout(function() { window.location.href = L.url('admin/logout'); }, 2000);
+											return;
+										}
+										if (st && st.state === 'error') {
+											btn.disabled = false;
+											btn.textContent = origLabel;
+											ui.addNotification(null, E('p', {}, _('App update failed: ') + (st.error || 'unknown')), 'error');
+											return;
+										}
+										if (tries < 20) pollUpdate();
+										else {
+											btn.disabled = false;
+											btn.textContent = origLabel;
+											ui.addNotification(null, E('p', {}, _('Timed out waiting for app update completion.')), 'warning');
+										}
+									}).catch(function() {
+										// rpcd restarts briefly during postinst
+										if (tries < 20) pollUpdate();
+										else {
+											btn.disabled = false;
+											btn.textContent = origLabel;
+											ui.addNotification(null, E('p', {}, _('Connection lost while restarting rpcd. Reload the page and log in again.')), 'warning');
+										}
+									});
+								}, 2000);
+							}
+							pollUpdate();
+						}).catch(function(err) {
+							btn.disabled = false;
+							btn.textContent = origLabel;
+							ui.addNotification(null, E('p', {}, _('RPC error: ') + (err && err.message ? err.message : String(err))), 'error');
+						});
+					}
+				}, _('Update luci-app-warpscout') + (status.app_version ? ' (v' + status.app_version + ')' : ''))
 			])
 		]));
 

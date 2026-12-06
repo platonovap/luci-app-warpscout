@@ -41,7 +41,7 @@ return view.extend({
 		var testResultEl = E('div', { 'style': 'margin-top:10px;' });
 		var activeSocksJob = (status && status.active_job && status.active_job.meta && status.active_job.meta.type === 'socks')
 			? status.active_job.job_id : null;
-		var pollFn = null;
+		var isPolling = false;
 		var offset = 0;
 
 		var startBtn = E('button', { 'class': 'btn cbi-button-apply' }, _('Start SOCKS'));
@@ -66,9 +66,9 @@ return view.extend({
 				var running = (st.state === 'running' || st.state === 'queued');
 				startBtn.style.display = running ? 'none' : '';
 				stopBtn.style.display = running ? '' : 'none';
-				if (!running && pollFn) {
-					poll.remove(pollFn);
-					pollFn = null;
+				if (!running && isPolling) {
+					isPolling = false;
+					try { poll.remove(pollSocks); } catch (e) {}
 				}
 			});
 		}
@@ -89,7 +89,10 @@ return view.extend({
 				logEl.textContent = '';
 				logEl.style.display = '';
 				pollSocks().then(function() {
-					pollFn = poll.add(pollSocks, 2);
+					if (!isPolling) {
+						isPolling = true;
+						poll.add(pollSocks, 2);
+					}
 				});
 			}).catch(function(err) {
 				ui.addNotification(null, E('p', {}, _('RPC error: ') + (err && err.message ? err.message : String(err))), 'error');
@@ -156,7 +159,10 @@ return view.extend({
 
 		if (activeSocksJob) {
 			pollSocks().then(function() {
-				pollFn = poll.add(pollSocks, 2);
+				if (!isPolling) {
+					isPolling = true;
+					poll.add(pollSocks, 2);
+				}
 			});
 		}
 

@@ -4,7 +4,7 @@ import * as fs from 'fs';
 import * as uci from 'uci';
 import * as ubus from 'ubus';
 
-const APP_VERSION = '0.1.2';
+const APP_VERSION = '0.1.3';
 const MIN_WARPSCOUT_VERSION = '0.18.0';
 const JOBS_DIR = '/tmp/warpscout/jobs';
 const LOCK_FILE = '/tmp/warpscout/lock';
@@ -2541,6 +2541,61 @@ return {
 			call: function() {
 				fs.unlink(APP_LOG_PATH);
 				return { ok: true };
+			}
+		},
+
+		update_app: {
+			call: function() {
+				try {
+					let upd = '/usr/libexec/warpscout/update-app.sh';
+					if (!fs.stat(upd))
+						return { ok: false, error: 'App updater helper not found' };
+					app_log('info', 'Checking for luci-app-warpscout updates (current v' + APP_VERSION + ')');
+					let p = fs.popen(upd + ' prepare ' + APP_VERSION + ' 2>&1', 'r');
+					if (!p)
+						return { ok: false, error: 'Failed to run updater helper' };
+					let out = trim(p.read('all') || '');
+					let rc = p.close();
+					if (rc != 0) {
+						app_log('error', 'App update prepare failed: ' + out);
+						return { ok: false, error: out || 'Update check/download failed' };
+					}
+					let m_up = match(out, /UP_TO_DATE:([0-9]+\.[0-9]+\.[0-9]+)/);
+					if (m_up) {
+						app_log('info', 'luci-app-warpscout is already up to date (v' + m_up[1] + ')');
+						return { ok: true, up_to_date: true, version: m_up[1] };
+					}
+					let m_rd = match(out, /READY:([0-9]+\.[0-9]+\.[0-9]+)/);
+					if (!m_rd) {
+						app_log('error', 'Unexpected updater output: ' + out);
+						return { ok: false, error: out || 'Unexpected updater output' };
+					}
+					let target_ver = m_rd[1];
+					fs.unlink('/tmp/warpscout/app-update.status');
+					app_log('info', 'Applying luci-app-warpscout update to v' + target_ver);
+					system(['sh', '-c', 'sleep 1; ' + upd + ' apply "$1" >/tmp/warpscout/app-update.log 2>&1 &', '_', target_ver]);
+					return { ok: true, updating: true, version: target_ver, current_version: APP_VERSION };
+				} catch (e) {
+					app_log('error', 'Exception in update_app: ' + (e.message || e));
+					return { ok: false, error: 'Internal error: ' + (e.message || e) };
+				}
+			}
+		},
+
+		update_app_status: {
+			call: function() {
+				let raw = fs.readfile('/tmp/warpscout/app-update.status');
+				if (raw == null) {
+					return { ok: true, state: 'pending', current_version: APP_VERSION };
+				}
+				let s = trim(raw);
+				if (substr(s, 0, 3) == 'OK:') {
+					return { ok: true, state: 'ok', version: substr(s, 3), current_version: APP_VERSION };
+				}
+				if (substr(s, 0, 4) == 'ERR:') {
+					return { ok: true, state: 'error', error: substr(s, 4), current_version: APP_VERSION };
+				}
+				return { ok: true, state: 'pending', current_version: APP_VERSION };
 			}
 		}
 	}
