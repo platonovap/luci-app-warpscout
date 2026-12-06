@@ -10,6 +10,7 @@ permissions:
 
 jobs:
   build:
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -29,6 +30,7 @@ jobs:
         env:
           ARCH: ${{ matrix.arch }}
           FEEDNAME: custom
+          NO_DEPS: 'true'
 
       - name: Stage stable asset names
         run: |

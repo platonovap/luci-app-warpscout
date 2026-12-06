@@ -8,6 +8,7 @@ on:
 
 jobs:
   build:
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -20,6 +21,12 @@ jobs:
             label: openwrt25
     runs-on: ubuntu-24.04
     steps:
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+          sudo docker image prune --all --force || true
+          df -h /
+
       - uses: actions/checkout@v7
 
       - name: Build with OpenWrt SDK
@@ -27,6 +34,7 @@ jobs:
         env:
           ARCH: ${{ matrix.arch }}
           FEEDNAME: custom
+          NO_DEPS: 'true'
 
       - name: Upload built packages
         uses: actions/upload-artifact@v7
