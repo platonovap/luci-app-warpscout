@@ -12,7 +12,9 @@
 					"list_jobs",
 					"list_configs",
 					"cleanup_preview",
-					"account_info"
+					"account_info",
+					"forkop_info",
+					"forkop_preview"
 				]
 			},
 			"uci": [ "warpscout" ]
@@ -32,7 +34,8 @@
 					"account_backup",
 					"account_restore",
 					"account_import",
-					"socks_test"
+					"socks_test",
+					"forkop_apply"
 				]
 			},
 			"uci": [ "warpscout" ]

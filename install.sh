@@ -7,6 +7,7 @@ GITHUB_MIRROR="${GITHUB_MIRROR:-https://github.com}"
 GITHUB_API="${GITHUB_API:-https://api.github.com}"
 OPENWRT_RELEASE_FILE="${OPENWRT_RELEASE_FILE:-/etc/openwrt_release}"
 MARKER_FILE="/etc/warpscout/.managed-bin"
+APP_DEPS="luci-base rpcd-mod-ucode ucode-mod-fs ucode-mod-uci ucode-mod-ubus ca-bundle"
 
 OPT_UNINSTALL=0
 OPT_PURGE=0
@@ -335,6 +336,22 @@ install_warpscout_bin() {
 	: >"$MARKER_FILE"
 }
 
+missing_app_deps() {
+	mad_missing=""
+	for mad_pkg in $APP_DEPS; do
+		if [ "$PKG_MGR" = "apk" ]; then
+			if ! apk info -e "$mad_pkg" >/dev/null 2>&1; then
+				mad_missing="$mad_missing $mad_pkg"
+			fi
+		else
+			if ! opkg status "$mad_pkg" 2>/dev/null | grep -q "Status:.*installed"; then
+				mad_missing="$mad_missing $mad_pkg"
+			fi
+		fi
+	done
+	printf '%s\n' "${mad_missing# }"
+}
+
 install_app_packages() {
 	iap_ext="ipk"
 	[ "$PKG_MGR" = "apk" ] && iap_ext="apk"
@@ -343,7 +360,8 @@ install_app_packages() {
 	iap_ru="luci-i18n-warpscout-ru-${OPENWRT_MAJOR}.${iap_ext}"
 
 	if [ "$OPT_DRY_RUN" -eq 1 ]; then
-		msg "[dry-run] Would install $iap_app via $PKG_MGR" "[dry-run] Установка $iap_app через $PKG_MGR"
+		msg "[dry-run] Would ensure OpenWrt dependencies ($APP_DEPS) and install $iap_app via $PKG_MGR" \
+			"[dry-run] Проверка/установка зависимостей OpenWrt ($APP_DEPS) и $iap_app через $PKG_MGR"
 		[ "$OPT_NO_RU" -eq 0 ] && msg "[dry-run] Would install $iap_ru via $PKG_MGR" "[dry-run] Установка $iap_ru через $PKG_MGR"
 		return 0
 	fi
@@ -380,16 +398,30 @@ install_app_packages() {
 		done
 	fi
 
+	iap_missing_deps="$(missing_app_deps)"
+	if [ -n "$iap_missing_deps" ]; then
+		msg "Installing missing OpenWrt dependencies: $iap_missing_deps" \
+			"Установка недостающих зависимостей OpenWrt: $iap_missing_deps"
+	fi
+
 	if [ "$PKG_MGR" = "opkg" ]; then
-		opkg update
+		if [ -z "$OPT_FROM_DIR" ]; then
+			opkg update
+		elif [ -n "$iap_missing_deps" ]; then
+			opkg update || true
+		fi
 		# shellcheck disable=SC2086
-		opkg install $iap_files
+		opkg install $iap_missing_deps $iap_files
 	else
 		msg "Note: installing unsigned apk package (--allow-untrusted)." \
 			"Примечание: установка неподписанного apk-пакета (--allow-untrusted)."
-		apk update
+		if [ -z "$OPT_FROM_DIR" ]; then
+			apk update
+		elif [ -n "$iap_missing_deps" ]; then
+			apk update || true
+		fi
 		# shellcheck disable=SC2086
-		apk add --allow-untrusted $iap_files
+		apk add --allow-untrusted $iap_missing_deps $iap_files
 	fi
 
 	rm -rf /tmp/luci-indexcache* /tmp/luci-modulecache 2>/dev/null || true

@@ -1000,3 +1000,93 @@ msgstr "warpscout обновлён."
 msgid "yes"
 msgstr "да"
 
+
+msgid "/etc/init.d/forkop not executable"
+msgstr "/etc/init.d/forkop не исполняемый"
+
+msgid "Applied settings to Forkop tunnel (%s:%s)."
+msgstr "Настройки применены к туннелю Forkop (%s:%s)."
+
+msgid "Apply AWG 3.1 Settings to Forkop"
+msgstr "Применить настройки AWG 3.1 в Forkop"
+
+msgid "Apply Config to Forkop"
+msgstr "Применить конфиг в Forkop"
+
+msgid "Apply this endpoint and AWG 3.1 parameters to a Forkop WARP tunnel"
+msgstr "Применить этот эндпоинт и параметры AWG 3.1 к туннелю WARP в Forkop"
+
+msgid "Apply to Forkop"
+msgstr "Применить в Forkop"
+
+msgid "Applying..."
+msgstr "Применение..."
+
+msgid "Authentication settings (Profile ID, Auth Token, Private Key, License Key) will not be modified. Extra or stale AmneziaWG parameters on the selected tunnel will be cleared."
+msgstr "Настройки аутентификации (Profile ID, Auth Token, Private Key, License Key) не будут изменены. Лишние или устаревшие параметры AmneziaWG в выбранном туннеле будут удалены."
+
+msgid "Checking Forkop status, permissions, and WARP tunnels..."
+msgstr "Проверка статуса Forkop, прав доступа и туннелей WARP..."
+
+msgid "Detected Forkop v%s, but version 2.0.0 is required."
+msgstr "Обнаружен Forkop v%s, но требуется версия 2.0.0."
+
+msgid "Failed to apply settings to Forkop."
+msgstr "Не удалось применить настройки в Forkop."
+
+msgid "Failed to inspect Forkop."
+msgstr "Не удалось получить данные Forkop."
+
+msgid "Failed to parse awg31 config."
+msgstr "Не удалось разобрать конфиг awg31."
+
+msgid "Forkop binary (/usr/bin/forkop) is not executable."
+msgstr "Файл Forkop (/usr/bin/forkop) не является исполняемым."
+
+msgid "Forkop has uncommitted UCI changes. Apply or revert them in Forkop before syncing WARP settings."
+msgstr "В Forkop есть незакоммиченные изменения UCI. Примените или отмените их в Forkop перед синхронизацией настроек WARP."
+
+msgid "Forkop is not installed (/usr/bin/forkop not found)."
+msgstr "Forkop не установлен (/usr/bin/forkop не найден)."
+
+msgid "Forkop reloaded."
+msgstr "Forkop перезагружен."
+
+msgid "Forkop v%s detected; version 2.0.0 is required to apply WARP configs."
+msgstr "Обнаружен Forkop v%s; для применения конфигов WARP требуется версия 2.0.0."
+
+msgid "Insufficient permissions to read/write /etc/config/forkop."
+msgstr "Недостаточно прав доступа для чтения/записи /etc/config/forkop."
+
+msgid "No Cloudflare WARP tunnels found in Forkop configured sections."
+msgstr "В настроенных секциях Forkop не найдено туннелей Cloudflare WARP."
+
+msgid "Parameters to apply:"
+msgstr "Применяемые параметры:"
+
+msgid "RPC error"
+msgstr "Ошибка RPC"
+
+msgid "Read-only LuCI session: write permission is required to modify Forkop."
+msgstr "Сессия LuCI только для чтения: для изменения Forkop требуются права на запись."
+
+msgid "Reload Forkop service after applying"
+msgstr "Перезагрузить службу Forkop после применения"
+
+msgid "Requires 2.0.0"
+msgstr "Требуется 2.0.0"
+
+msgid "Supported"
+msgstr "Поддерживается"
+
+msgid "Target WARP Tunnel"
+msgstr "Целевой туннель WARP"
+
+msgid "Uncommitted UCI changes detected in Forkop. Apply or revert pending changes in Forkop first."
+msgstr "В Forkop обнаружены незакоммиченные правки UCI. Сначала примените или отмените изменения в Forkop."
+
+msgid "WARP-in-WARP config detected: inner tunnel parameters will be applied."
+msgstr "Обнаружен конфиг WARP-in-WARP: будут применены параметры внутреннего туннеля."
+
+msgid "disabled"
+msgstr "отключён"

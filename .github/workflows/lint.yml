@@ -27,6 +27,7 @@ jobs:
             tests/test_runner.sh \
             tests/test_presets.sh \
             tests/test_installer.sh
+          shellcheck scripts/build-packages.sh
 
       - name: shfmt check
         run: |
@@ -61,6 +62,9 @@ jobs:
 
       - name: Run installer tests
         run: sh tests/test_installer.sh
+
+      - name: Run Forkop integration & build checks
+        run: python3 tests/test_forkop.py
 
       - name: Run preset autotests against real warpscout
         run: sh tests/test_presets.sh

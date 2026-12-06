@@ -51,10 +51,12 @@ return view.extend({
 			contentArea.innerHTML = '<p>' + _('Loading results...') + '</p>';
 			Promise.all([
 				ws.rpc.getJob(jobId, 0),
-				ws.fetchFullArtifact(jobId, 'stdout.ndjson').catch(function() { return ''; })
+				ws.fetchFullArtifact(jobId, 'stdout.ndjson').catch(function() { return ''; }),
+				ws.rpc.forkopInfo().catch(function() { return null; })
 			]).then(function(res) {
 				var jobInfo = res[0] || {};
 				var ndjsonText = res[1] || '';
+				var forkopInfo = res[2] || null;
 				var meta = jobInfo.meta || {};
 				var parsed = ws.parseNdjson('', ndjsonText, true);
 				var doneResult = null;
@@ -78,13 +80,147 @@ return view.extend({
 					};
 				}
 
-				renderResultView(jobId, meta, doneResult, ndjsonText);
+				renderResultView(jobId, meta, doneResult, ndjsonText, forkopInfo);
 			});
 		}
 
-		function renderResultView(jobId, meta, result, rawNdjson) {
+		function openForkopApplyModal(jobId, confName, overrideEndpoint) {
+			ui.showModal(_('Apply AWG 3.1 Settings to Forkop'), [
+				E('p', {}, _('Checking Forkop status, permissions, and WARP tunnels...')),
+				E('div', { 'class': 'right' }, [
+					E('button', { 'class': 'btn cbi-button-neutral', 'click': ui.hideModal }, _('Cancel'))
+				])
+			]);
+
+			Promise.all([
+				ws.rpc.forkopInfo(),
+				ws.rpc.forkopPreview(jobId, confName, overrideEndpoint || '')
+			]).then(function(res) {
+				var fk = res[0] || {};
+				var prev = res[1] || {};
+				var hasWritePerm = (typeof L.hasViewPermission === 'function') ? L.hasViewPermission() : true;
+				var blockReason = null;
+
+				if (!hasWritePerm) {
+					blockReason = _('Read-only LuCI session: write permission is required to modify Forkop.');
+				} else if (!fk.installed) {
+					blockReason = _('Forkop is not installed (/usr/bin/forkop not found).');
+				} else if (!fk.executable) {
+					blockReason = _('Forkop binary (/usr/bin/forkop) is not executable.');
+				} else if (!fk.supported) {
+					blockReason = _('Detected Forkop v%s, but version 2.0.0 is required.').format(fk.version || '?');
+				} else if (!fk.permissions || !fk.permissions.config_read || !fk.permissions.config_write) {
+					blockReason = _('Insufficient permissions to read/write /etc/config/forkop.');
+				} else if (fk.uncommitted && fk.uncommitted.has_changes) {
+					blockReason = _('Uncommitted UCI changes detected in Forkop. Apply or revert pending changes in Forkop first.');
+				} else if (!fk.tunnels || fk.tunnels.length === 0) {
+					blockReason = _('No Cloudflare WARP tunnels found in Forkop configured sections.');
+				} else if (!prev.ok) {
+					blockReason = prev.error || _('Failed to parse awg31 config.');
+				}
+
+				if (blockReason) {
+					ui.showModal(_('Apply AWG 3.1 Settings to Forkop'), [
+						E('div', { 'class': 'alert-message warning' }, E('p', {}, blockReason)),
+						E('div', { 'class': 'right', 'style': 'margin-top:8px;' }, [
+							E('button', { 'class': 'btn cbi-button-neutral', 'click': ui.hideModal }, _('Close'))
+						])
+					]);
+					return;
+				}
+
+				var tunnelSel = E('select', { 'class': 'cbi-input-select', 'style': 'width:100%;' }, fk.tunnels.map(function(t) {
+					var cur = t.warp_address ? (' — ' + t.warp_address + (t.warp_port ? ':' + t.warp_port : '')) : '';
+					var dis = !t.section_enabled ? (' [' + _('disabled') + ']') : '';
+					return E('option', { 'value': t.id }, t.section_label + ' / ' + t.name + cur + dis);
+				}));
+
+				var amz = prev.amnezia || {};
+				var amzKeys = Object.keys(amz);
+				var previewLines = [
+					'warp_address = ' + prev.address,
+					'warp_port = ' + prev.port
+				];
+				if (prev.keepalive) previewLines.push('warp_keepalive = ' + prev.keepalive);
+				for (var ak = 0; ak < amzKeys.length; ak++) {
+					previewLines.push('amnezia_' + amzKeys[ak] + ' = ' + amz[amzKeys[ak]]);
+				}
+
+				var canReload = fk.permissions && fk.permissions.init_exec;
+				var reloadCb = E('input', {
+					'type': 'checkbox',
+					'checked': canReload ? 'checked' : null,
+					'disabled': canReload ? null : true
+				});
+
+				var applyBtn = E('button', {
+					'class': 'btn cbi-button-apply',
+					'click': function() {
+						applyBtn.disabled = true;
+						applyBtn.textContent = _('Applying...');
+						ws.rpc.forkopApply(jobId, confName, tunnelSel.value, overrideEndpoint || '', !!reloadCb.checked).then(function(r) {
+							if (r && r.ok) {
+								ui.hideModal();
+								var msg = _('Applied settings to Forkop tunnel (%s:%s).').format(r.address, r.port);
+								if (r.reloaded)
+									msg += ' ' + (r.reload_output || _('Forkop reloaded.'));
+								ui.addNotification(null, E('p', {}, msg), 'info');
+							} else {
+								applyBtn.disabled = false;
+								applyBtn.textContent = _('Apply to Forkop');
+								var errMsg = (r && r.error) || _('Failed to apply settings to Forkop.');
+								if (r && r.output) errMsg += ' (' + r.output + ')';
+								ui.addNotification(null, E('p', {}, errMsg), 'error');
+							}
+						}).catch(function(e) {
+							applyBtn.disabled = false;
+							applyBtn.textContent = _('Apply to Forkop');
+							ui.addNotification(null, E('p', {}, (e && e.message) || _('RPC error')), 'error');
+						});
+					}
+				}, _('Apply to Forkop'));
+
+				var body = [
+					prev.has_chain ? E('div', { 'class': 'alert-message warning' }, _('WARP-in-WARP config detected: inner tunnel parameters will be applied.')) : null,
+					E('div', { 'class': 'cbi-value' }, [
+						E('label', { 'class': 'cbi-value-title' }, _('Target WARP Tunnel')),
+						E('div', { 'class': 'cbi-value-field' }, tunnelSel)
+					]),
+					E('div', { 'style': 'margin:8px 0;' }, [
+						E('strong', {}, _('Parameters to apply:')),
+						E('pre', { 'class': 'ws-log', 'style': 'margin-top:4px;' }, previewLines.join('\n'))
+					]),
+					E('div', { 'class': 'alert-message info' },
+						_('Authentication settings (Profile ID, Auth Token, Private Key, License Key) will not be modified. Extra or stale AmneziaWG parameters on the selected tunnel will be cleared.')),
+					E('label', { 'style': 'display:flex; align-items:center; gap:6px; margin-top:8px;' }, [
+						reloadCb,
+						E('span', {}, _('Reload Forkop service after applying') + (canReload ? '' : (' (' + _('/etc/init.d/forkop not executable') + ')')))
+					]),
+					E('div', { 'class': 'right', 'style': 'margin-top:12px;' }, [
+						E('button', { 'class': 'btn cbi-button-neutral', 'click': ui.hideModal }, _('Cancel')),
+						' ',
+						applyBtn
+					])
+				].filter(Boolean);
+
+				ui.showModal(_('Apply AWG 3.1 Settings to Forkop'), body);
+			}).catch(function(e) {
+				ui.showModal(_('Apply AWG 3.1 Settings to Forkop'), [
+					E('div', { 'class': 'alert-message warning' }, E('p', {}, (e && e.message) || _('Failed to inspect Forkop.'))),
+					E('div', { 'class': 'right', 'style': 'margin-top:8px;' }, [
+						E('button', { 'class': 'btn cbi-button-neutral', 'click': ui.hideModal }, _('Close'))
+					])
+				]);
+			});
+		}
+
+		function renderResultView(jobId, meta, result, rawNdjson, forkopInfo) {
 			contentArea.innerHTML = '';
 			var isMasque = (result.proto === 'masque' || result.proto === 'masque-h2');
+			var isAwg31 = (result.proto === 'awg31' || meta.proto === 'awg31' ||
+				/(?:^|\s)-(?:p|proto)\s+awg31(?:\s|$)/.test(meta.command || ''));
+			var hasWorking = !!(result.best || (result.working && result.working.length > 0));
+			var forkopReady = !!(forkopInfo && forkopInfo.installed && forkopInfo.supported);
 
 			// Summary Cards
 			var summary = E('div', { 'class': 'ws-kv' }, [
@@ -131,9 +267,7 @@ return view.extend({
 
 			// Global Copy / Download / Save Config actions
 			var confName = meta.conf_file || 'best.conf';
-			var actionRow = E('div', { 'class': 'cbi-section' }, [
-				E('h3', {}, _('Artifacts & Export')),
-				E('div', { 'class': 'ws-actions' }, [
+			var exportButtons = [
 					E('button', {
 						'class': 'btn cbi-button-apply',
 						'click': function() {
@@ -204,8 +338,26 @@ return view.extend({
 							});
 						}
 					}, _('Copy Log'))
-				])
-			]);
+			];
+			var forkopNote = null;
+			if (isAwg31 && hasWorking) {
+				exportButtons.push(E('button', {
+					'class': 'btn cbi-button-apply',
+					'click': function() { openForkopApplyModal(jobId, confName, ''); }
+				}, _('Apply Config to Forkop')));
+				if (forkopInfo && forkopInfo.installed && !forkopInfo.supported) {
+					forkopNote = E('div', { 'class': 'alert-message warning', 'style': 'margin-top:8px;' },
+						_('Forkop v%s detected; version 2.0.0 is required to apply WARP configs.').format(forkopInfo.version || '?'));
+				} else if (forkopReady && forkopInfo.uncommitted && forkopInfo.uncommitted.has_changes) {
+					forkopNote = E('div', { 'class': 'alert-message warning', 'style': 'margin-top:8px;' },
+						_('Forkop has uncommitted UCI changes. Apply or revert them in Forkop before syncing WARP settings.'));
+				}
+			}
+			var actionRow = E('div', { 'class': 'cbi-section' }, [
+				E('h3', {}, _('Artifacts & Export')),
+				E('div', { 'class': 'ws-actions' }, exportButtons),
+				forkopNote
+			].filter(Boolean));
 			contentArea.appendChild(actionRow);
 
 			// Table Section with Tabs (working / picks / torn), client-side seen_as filter, search, sort, pagination
@@ -348,6 +500,13 @@ return view.extend({
 								window.location.href = L.url('admin/services/warpscout/custom');
 							}
 						}, 'WARP-in-WARP'));
+					}
+					if (isAwg31 && forkopReady && !r.torn) {
+						acts.push(E('button', {
+							'class': 'btn cbi-button-apply',
+							'title': _('Apply this endpoint and AWG 3.1 parameters to a Forkop WARP tunnel'),
+							'click': function() { openForkopApplyModal(jobId, confName, r.endpoint); }
+						}, _('Apply to Forkop')));
 					}
 
 					return E('tr', { 'class': 'tr' }, [

@@ -993,3 +993,93 @@ msgstr ""
 msgid "yes"
 msgstr ""
 
+
+msgid "/etc/init.d/forkop not executable"
+msgstr ""
+
+msgid "Applied settings to Forkop tunnel (%s:%s)."
+msgstr ""
+
+msgid "Apply AWG 3.1 Settings to Forkop"
+msgstr ""
+
+msgid "Apply Config to Forkop"
+msgstr ""
+
+msgid "Apply this endpoint and AWG 3.1 parameters to a Forkop WARP tunnel"
+msgstr ""
+
+msgid "Apply to Forkop"
+msgstr ""
+
+msgid "Applying..."
+msgstr ""
+
+msgid "Authentication settings (Profile ID, Auth Token, Private Key, License Key) will not be modified. Extra or stale AmneziaWG parameters on the selected tunnel will be cleared."
+msgstr ""
+
+msgid "Checking Forkop status, permissions, and WARP tunnels..."
+msgstr ""
+
+msgid "Detected Forkop v%s, but version 2.0.0 is required."
+msgstr ""
+
+msgid "Failed to apply settings to Forkop."
+msgstr ""
+
+msgid "Failed to inspect Forkop."
+msgstr ""
+
+msgid "Failed to parse awg31 config."
+msgstr ""
+
+msgid "Forkop binary (/usr/bin/forkop) is not executable."
+msgstr ""
+
+msgid "Forkop has uncommitted UCI changes. Apply or revert them in Forkop before syncing WARP settings."
+msgstr ""
+
+msgid "Forkop is not installed (/usr/bin/forkop not found)."
+msgstr ""
+
+msgid "Forkop reloaded."
+msgstr ""
+
+msgid "Forkop v%s detected; version 2.0.0 is required to apply WARP configs."
+msgstr ""
+
+msgid "Insufficient permissions to read/write /etc/config/forkop."
+msgstr ""
+
+msgid "No Cloudflare WARP tunnels found in Forkop configured sections."
+msgstr ""
+
+msgid "Parameters to apply:"
+msgstr ""
+
+msgid "RPC error"
+msgstr ""
+
+msgid "Read-only LuCI session: write permission is required to modify Forkop."
+msgstr ""
+
+msgid "Reload Forkop service after applying"
+msgstr ""
+
+msgid "Requires 2.0.0"
+msgstr ""
+
+msgid "Supported"
+msgstr ""
+
+msgid "Target WARP Tunnel"
+msgstr ""
+
+msgid "Uncommitted UCI changes detected in Forkop. Apply or revert pending changes in Forkop first."
+msgstr ""
+
+msgid "WARP-in-WARP config detected: inner tunnel parameters will be applied."
+msgstr ""
+
+msgid "disabled"
+msgstr ""

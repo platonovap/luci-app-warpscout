@@ -42,6 +42,14 @@ return view.extend({
 			E('div', { 'class': 'ws-card' }, [
 				E('div', { 'class': 'ws-card-title' }, _('System')),
 				E('div', {}, _('OpenWrt %s (%s)').format(status.openwrt_version || '?', status.pkg_manager || '?'))
+			]),
+			E('div', { 'class': 'ws-card' }, [
+				E('div', { 'class': 'ws-card-title' }, 'Forkop'),
+				status.forkop_installed
+					? (status.forkop_supported
+						? E('span', { 'class': 'ws-badge ws-badge-ok' }, 'v' + status.forkop_version + ' (' + _('Supported') + ')')
+						: E('span', { 'class': 'ws-badge ws-badge-warn' }, 'v' + (status.forkop_version || '?') + ' (' + _('Requires 2.0.0') + ')'))
+					: E('span', { 'class': 'ws-badge ws-badge-info' }, _('Not installed'))
 			])
 		]);
 		container.appendChild(statusGrid);

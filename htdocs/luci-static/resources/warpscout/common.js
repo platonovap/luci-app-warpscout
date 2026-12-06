@@ -24,6 +24,9 @@ var callAccountRestore = rpc.declare({ object: 'luci.warpscout', method: 'accoun
 var callAccountImport = rpc.declare({ object: 'luci.warpscout', method: 'account_import', expect: {} });
 var callInstallWarpscout = rpc.declare({ object: 'luci.warpscout', method: 'install_warpscout', params: ['version'], expect: {} });
 var callSocksTest = rpc.declare({ object: 'luci.warpscout', method: 'socks_test', params: ['port'], expect: {} });
+var callForkopInfo = rpc.declare({ object: 'luci.warpscout', method: 'forkop_info', expect: {} });
+var callForkopPreview = rpc.declare({ object: 'luci.warpscout', method: 'forkop_preview', params: ['job_id', 'artifact', 'endpoint'], expect: {} });
+var callForkopApply = rpc.declare({ object: 'luci.warpscout', method: 'forkop_apply', params: ['job_id', 'artifact', 'tunnel_id', 'endpoint', 'reload'], expect: {} });
 
 return baseclass.extend({
 	rpc: {
@@ -48,7 +51,10 @@ return baseclass.extend({
 		accountRestore: callAccountRestore,
 		accountImport: callAccountImport,
 		installWarpscout: callInstallWarpscout,
-		socksTest: callSocksTest
+		socksTest: callSocksTest,
+		forkopInfo: callForkopInfo,
+		forkopPreview: callForkopPreview,
+		forkopApply: callForkopApply
 	},
 
 	parseNdjson: function(prevBuf, chunk, isEof) {

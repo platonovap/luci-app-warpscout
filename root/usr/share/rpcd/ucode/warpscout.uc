@@ -13,6 +13,37 @@ const PRESETS_PATH = '/usr/share/warpscout/presets.json';
 const RUNNER_PATH = '/usr/libexec/warpscout/runner.sh';
 const STOP_PATH = '/usr/libexec/warpscout/stop.sh';
 const CHUNK_LIMIT = 65536;
+const FORKOP_BIN = '/usr/bin/forkop';
+const FORKOP_CONFIG = '/etc/config/forkop';
+const FORKOP_INIT = '/etc/init.d/forkop';
+const FORKOP_UCI_DELTA = '/tmp/.uci/forkop';
+const FORKOP_SUPPORTED_VERSION = '2.0.0';
+const FORKOP_AMNEZIA_ALL_KEYS = [
+	'jc', 'jmin', 'jmax',
+	's1', 's2', 's3', 's4',
+	'h1', 'h2', 'h3', 'h4',
+	'i1', 'i2', 'i3', 'i4', 'i5',
+	'header_protection_key',
+	'content_padding_addition',
+	'rekey_after_time',
+	'rekey_timeout',
+	'reject_after_time',
+	'keepalive_timeout',
+	'max_handshake_attempts',
+	'random_trailers',
+	'disable_cookies'
+];
+const FORKOP_AMNEZIA_ONE_SIDED_KEYS = [
+	'jc', 'jmin', 'jmax',
+	'i1', 'i2', 'i3', 'i4', 'i5',
+	'content_padding_addition',
+	'rekey_after_time',
+	'rekey_timeout',
+	'reject_after_time',
+	'keepalive_timeout',
+	'max_handshake_attempts'
+];
+const FORKOP_SIGNATURE_TAGS = ['b', 'c', 't', 'r', 'rc', 'rd', 'd', 'ds', 'dz'];
 
 function read_json_file(path) {
 	let content = fs.readfile(path);
@@ -835,6 +866,425 @@ function dir_stats(dir, filter_fn) {
 	return { count: count, bytes: bytes, items: items };
 }
 
+// --- Forkop 2.0.0 Integration ---
+
+function is_file_exec(path) {
+	let st = fs.stat(path);
+	if (!st || st.type != 'file')
+		return false;
+	return (int(st.mode || 0) & 73) != 0;
+}
+
+function is_file_readable(path) {
+	let f = fs.open(path, 'r');
+	if (!f)
+		return false;
+	f.close();
+	return true;
+}
+
+function is_file_writable(path) {
+	let f = fs.open(path, 'r+');
+	if (!f)
+		return false;
+	f.close();
+	return true;
+}
+
+function get_forkop_version() {
+	let st = fs.stat(FORKOP_BIN);
+	let installed = st != null && st.type == 'file';
+	let executable = installed && is_file_exec(FORKOP_BIN);
+	if (!executable) {
+		return {
+			installed: installed,
+			executable: executable,
+			version: null,
+			supported: false
+		};
+	}
+	let p = fs.popen(FORKOP_BIN + ' show_version 2>/dev/null', 'r');
+	if (!p) {
+		return {
+			installed: true,
+			executable: true,
+			version: null,
+			supported: false
+		};
+	}
+	let out = trim(p.read('all') || '');
+	p.close();
+	let m = match(out, /([0-9]+\.[0-9]+\.[0-9]+)/);
+	let ver = m ? m[1] : (length(out) > 0 ? out : null);
+	return {
+		installed: true,
+		executable: true,
+		version: ver,
+		supported: ver == FORKOP_SUPPORTED_VERSION
+	};
+}
+
+function get_forkop_permissions() {
+	let cfg_st = fs.stat(FORKOP_CONFIG);
+	let cfg_exists = cfg_st != null && cfg_st.type == 'file';
+	return {
+		bin_exec: is_file_exec(FORKOP_BIN),
+		config_exists: cfg_exists,
+		config_read: cfg_exists && is_file_readable(FORKOP_CONFIG),
+		config_write: cfg_exists && is_file_writable(FORKOP_CONFIG),
+		init_exec: is_file_exec(FORKOP_INIT)
+	};
+}
+
+function check_forkop_uncommitted(ubus_rpc_session) {
+	let sources = [];
+	let dst = fs.stat(FORKOP_UCI_DELTA);
+	if (dst && int(dst.size || 0) > 0)
+		push(sources, 'uci_delta_file');
+
+	try {
+		let c = uci.cursor();
+		let ch = c.changes('forkop');
+		if (ch && ((type(ch) == 'object' && length(keys(ch)) > 0) || (type(ch) == 'array' && length(ch) > 0)))
+			push(sources, 'uci_cursor');
+	} catch (e) {}
+
+	let conn = ubus.connect();
+	if (conn) {
+		try {
+			let r1 = conn.call('uci', 'changes', { config: 'forkop' });
+			if (r1 && type(r1.changes) == 'array' && length(r1.changes) > 0)
+				push(sources, 'ubus_uci');
+			if (type(ubus_rpc_session) == 'string' && length(ubus_rpc_session) > 0 && match(ubus_rpc_session, /^[A-Za-z0-9]+$/)) {
+				let r2 = conn.call('uci', 'changes', { config: 'forkop', ubus_rpc_session: ubus_rpc_session });
+				if (r2 && type(r2.changes) == 'array' && length(r2.changes) > 0)
+					push(sources, 'luci_session');
+			}
+		} catch (e) {}
+		conn.disconnect();
+	}
+
+	return {
+		has_changes: length(sources) > 0,
+		sources: sources
+	};
+}
+
+// Programmatically locate Cloudflare WARP tunnels inside configured sections only.
+// Intentionally skips manual JSON outbounds (outbound_jsons / kind == 'json') for speed.
+function list_forkop_warp_tunnels() {
+	let c = uci.cursor();
+	c.load('forkop');
+
+	let sections_map = {};
+	c.foreach('forkop', 'section', function(s) {
+		let sid = s['.name'];
+		if (!sid) return;
+		let lbl = trim('' + (s.label || ''));
+		sections_map[sid] = {
+			id: sid,
+			label: length(lbl) > 0 ? lbl : sid,
+			enabled: (s.enabled == null || s.enabled != '0'),
+			action: '' + (s.action || '')
+		};
+	});
+
+	let tunnels = [];
+	c.foreach('forkop', 'tunnel', function(t) {
+		if (lc(trim('' + (t.kind || ''))) != 'warp')
+			return;
+		let sec_id = trim('' + (t.section || ''));
+		let sec = sections_map[sec_id];
+		if (!sec)
+			return;
+
+		let tid = t['.name'];
+		let tname = trim('' + (t.name || ''));
+		let active_amnezia = {};
+		let extra_keys = [];
+		for (let k in FORKOP_AMNEZIA_ALL_KEYS) {
+			let v = t['amnezia_' + k];
+			if (v != null && length(trim('' + v)) > 0) {
+				if (k in FORKOP_AMNEZIA_ONE_SIDED_KEYS)
+					active_amnezia[k] = trim('' + v);
+				else
+					push(extra_keys, 'amnezia_' + k);
+			}
+		}
+
+		push(tunnels, {
+			id: tid,
+			name: length(tname) > 0 ? tname : tid,
+			section_id: sec_id,
+			section_label: sec.label,
+			section_enabled: sec.enabled,
+			warp_address: trim('' + (t.warp_address || '')),
+			warp_port: trim('' + (t.warp_port || '')),
+			warp_keepalive: trim('' + (t.warp_keepalive || '')),
+			has_profile: (length(trim('' + (t.warp_profile_id || ''))) > 0 &&
+				length(trim('' + (t.warp_profile_auth_token || ''))) > 0 &&
+				length(trim('' + (t.warp_profile_private_key || ''))) > 0),
+			amnezia: active_amnezia,
+			extra_amnezia_keys: extra_keys
+		});
+	});
+
+	sort(tunnels, function(a, b) {
+		if (a.section_label != b.section_label)
+			return a.section_label < b.section_label ? -1 : 1;
+		return a.name < b.name ? -1 : (a.name > b.name ? 1 : 0);
+	});
+	return tunnels;
+}
+
+function split_endpoint_addr_port(ep) {
+	if (type(ep) != 'string')
+		return null;
+	let s = trim(ep);
+	let m6 = match(s, /^\[([0-9a-fA-F:]+)\]:([0-9]{1,5})$/);
+	if (m6) {
+		let p = int(m6[2]);
+		if (is_valid_ipv6(m6[1]) && p >= 1 && p <= 65535)
+			return { address: m6[1], port: p };
+		return null;
+	}
+	let colon = rindex(s, ':');
+	if (colon <= 0)
+		return null;
+	let host = substr(s, 0, colon);
+	let port_str = substr(s, colon + 1);
+	if (!match(port_str, /^[0-9]{1,5}$/))
+		return null;
+	let port = int(port_str);
+	if (port < 1 || port > 65535)
+		return null;
+	if (!is_valid_ipv4(host) && !is_valid_hostname(host))
+		return null;
+	return { address: host, port: port };
+}
+
+function is_valid_forkop_signature(val) {
+	let rest = trim('' + val);
+	let tags = 0;
+	while (true) {
+		let st = index(rest, '<');
+		if (st < 0)
+			break;
+		rest = substr(rest, st + 1);
+		let en = index(rest, '>');
+		if (en < 0)
+			return false;
+		let body = trim(substr(rest, 0, en));
+		let parts = split(body, /[ \t]+/);
+		if (!(parts[0] in FORKOP_SIGNATURE_TAGS))
+			return false;
+		tags++;
+		rest = substr(rest, en + 1);
+	}
+	return tags > 0;
+}
+
+function is_job_awg31(meta) {
+	if (!meta)
+		return false;
+	if (meta.proto == 'awg31')
+		return true;
+	let cmd = '' + (meta.command || '');
+	if (match(cmd, /(^|[ \t])-(p|proto)[ \t=]+awg31([ \t]|$)/))
+		return true;
+	let argv = meta.argv || [];
+	for (let i = 0; i < length(argv) - 1; i++) {
+		if ((argv[i] == '-p' || argv[i] == '-proto' || argv[i] == '--proto') && argv[i + 1] == 'awg31')
+			return true;
+	}
+	return false;
+}
+
+function strip_yaml_quotes(val) {
+	let s = trim('' + val);
+	if (length(s) >= 2) {
+		let f = substr(s, 0, 1);
+		let l = substr(s, length(s) - 1, 1);
+		if ((f == '"' && l == '"') || (f == "'" && l == "'"))
+			return substr(s, 1, length(s) - 2);
+	}
+	return s;
+}
+
+function parse_awg31_config(content, conf_type) {
+	let res = {
+		address: '',
+		port: 0,
+		keepalive: '',
+		amnezia: {}
+	};
+
+	if (conf_type == 'mihomo-json') {
+		let arr = null;
+		try {
+			arr = json(content);
+		} catch (e) {
+			return { ok: false, error: 'Failed to parse JSON config' };
+		}
+		if (type(arr) == 'array') {
+			if (length(arr) == 0)
+				return { ok: false, error: 'Empty JSON proxy list' };
+			arr = arr[length(arr) - 1];
+		}
+		if (type(arr) != 'object')
+			return { ok: false, error: 'Invalid mihomo JSON config object' };
+
+		let peer = (type(arr.peers) == 'array' && length(arr.peers) > 0) ? arr.peers[0] : arr;
+		if (peer.server) res.address = trim('' + peer.server);
+		if (peer.port != null) res.port = int(peer.port);
+		if (peer['persistent-keepalive'] != null) res.keepalive = '' + peer['persistent-keepalive'];
+
+		let awg = arr['amnezia-wg-option'] || {};
+		let jmap = {
+			'jc': 'jc',
+			'jmin': 'jmin',
+			'jmax': 'jmax',
+			'i1': 'i1',
+			'content-padding-addition': 'content_padding_addition',
+			'rekey-after-time': 'rekey_after_time',
+			'rekey-timeout': 'rekey_timeout',
+			'reject-after-time': 'reject_after_time',
+			'keepalive-timeout': 'keepalive_timeout',
+			'max-handshake-attempts': 'max_handshake_attempts'
+		};
+		for (let mk, fk in jmap) {
+			if (awg[mk] != null && length(trim('' + awg[mk])) > 0) {
+				let v = trim('' + awg[mk]);
+				if (fk == 'i1' && lc(v) == 'none') continue;
+				res.amnezia[fk] = v;
+			}
+		}
+	} else if (conf_type == 'mihomo') {
+		let in_awg = false;
+		let awg_indent = -1;
+		let ymap = {
+			'jc': 'jc',
+			'jmin': 'jmin',
+			'jmax': 'jmax',
+			'i1': 'i1',
+			'content-padding-addition': 'content_padding_addition',
+			'rekey-after-time': 'rekey_after_time',
+			'rekey-timeout': 'rekey_timeout',
+			'reject-after-time': 'reject_after_time',
+			'keepalive-timeout': 'keepalive_timeout',
+			'max-handshake-attempts': 'max_handshake_attempts'
+		};
+		for (let raw_line in split(content, '\n')) {
+			let line = replace(raw_line, /\r$/, '');
+			if (match(line, /^[ \t]*$/) || match(line, /^[ \t]*#/))
+				continue;
+			let m_indent = match(line, /^([ ]*)(.*)$/);
+			let indent = length(m_indent[1]);
+			let trimmed = trim(m_indent[2]);
+			if (in_awg && indent <= awg_indent)
+				in_awg = false;
+			if (match(trimmed, /^amnezia-wg-option:[ \t]*$/)) {
+				in_awg = true;
+				awg_indent = indent;
+				continue;
+			}
+			let kv = match(trimmed, /^([A-Za-z0-9_-]+):[ \t]*(.*)$/);
+			if (!kv)
+				continue;
+			let k = kv[1];
+			let v = strip_yaml_quotes(kv[2]);
+			if (in_awg) {
+				let fk = ymap[k];
+				if (fk && length(v) > 0) {
+					if (fk == 'i1' && lc(v) == 'none') continue;
+					res.amnezia[fk] = v;
+				}
+			} else {
+				if (k == 'server' && length(v) > 0) res.address = v;
+				else if (k == 'port' && match(v, /^[0-9]+$/)) res.port = int(v);
+				else if (k == 'persistent-keepalive' && length(v) > 0) res.keepalive = v;
+			}
+		}
+	} else {
+		// Native WireGuard/AmneziaWG .conf
+		let src = content;
+		let inner_pos = index(src, '# --- inner:');
+		if (inner_pos >= 0)
+			src = substr(src, inner_pos);
+
+		let section = '';
+		let imap = {
+			'jc': 'jc',
+			'jmin': 'jmin',
+			'jmax': 'jmax',
+			'i1': 'i1',
+			'contentpaddingaddition': 'content_padding_addition',
+			'rekeyaftertime': 'rekey_after_time',
+			'rekeytimeout': 'rekey_timeout',
+			'rejectaftertime': 'reject_after_time',
+			'keepalivetimeout': 'keepalive_timeout',
+			'maxhandshakeattempts': 'max_handshake_attempts'
+		};
+		for (let raw_line in split(src, '\n')) {
+			let line = trim(replace(raw_line, /\r$/, ''));
+			if (length(line) == 0 || substr(line, 0, 1) == '#')
+				continue;
+			if (substr(line, 0, 1) == '[' && substr(line, length(line) - 1, 1) == ']') {
+				section = lc(substr(line, 1, length(line) - 2));
+				continue;
+			}
+			let eq = index(line, '=');
+			if (eq <= 0)
+				continue;
+			let k = lc(trim(substr(line, 0, eq)));
+			let v = trim(substr(line, eq + 1));
+			if (section == 'interface') {
+				let fk = imap[k];
+				if (fk && length(v) > 0) {
+					if (fk == 'i1' && lc(v) == 'none') continue;
+					res.amnezia[fk] = v;
+				}
+			} else if (section == 'peer') {
+				if (k == 'endpoint') {
+					let ep = split_endpoint_addr_port(v);
+					if (ep) {
+						res.address = ep.address;
+						res.port = ep.port;
+					}
+				} else if (k == 'persistentkeepalive' && length(v) > 0) {
+					res.keepalive = v;
+				}
+			}
+		}
+	}
+
+	return { ok: true, data: res };
+}
+
+function validate_forkop_awg31_data(data) {
+	if (!data.address || !is_valid_host_or_ip(data.address))
+		return 'Invalid server address in config';
+	if (!data.port || data.port < 1 || data.port > 65535)
+		return 'Invalid server port in config';
+	if (length(data.keepalive) > 0 && !is_valid_range(data.keepalive, 0))
+		return 'Invalid PersistentKeepalive value';
+
+	let a = data.amnezia || {};
+	for (let ck in ['jc', 'jmin', 'jmax']) {
+		if (a[ck] != null && !match('' + a[ck], /^[0-9]+$/))
+			return 'Invalid AmneziaWG ' + ck + ' value';
+	}
+	if (a.jmin != null && a.jmax != null && int(a.jmin) > int(a.jmax))
+		return 'AmneziaWG jmin must be <= jmax';
+	for (let rk in ['content_padding_addition', 'rekey_after_time', 'rekey_timeout', 'reject_after_time', 'keepalive_timeout', 'max_handshake_attempts']) {
+		if (a[rk] != null && !is_valid_range('' + a[rk], 0))
+			return 'Invalid AmneziaWG ' + rk + ' range';
+	}
+	if (a.i1 != null && !is_valid_forkop_signature(a.i1))
+		return 'Invalid AmneziaWG I1 signature';
+	return null;
+}
+
 return {
 	'luci.warpscout': {
 		get_status: {
@@ -845,6 +1295,7 @@ return {
 				let ver = get_warpscout_version(cfg.binary_path);
 				let acc_st = fs.stat(cfg.account_path);
 				let active = get_active_job();
+				let forkop_ver = get_forkop_version();
 				let v6p = fs.popen('ip -6 route show default 2>/dev/null', 'r');
 				let has_v6 = false;
 				if (v6p) {
@@ -863,7 +1314,10 @@ return {
 					warpscout_min_version: MIN_WARPSCOUT_VERSION,
 					account_exists: acc_st != null && acc_st.type == 'file',
 					active_job: active,
-					has_ipv6: has_v6
+					has_ipv6: has_v6,
+					forkop_installed: forkop_ver.installed,
+					forkop_version: forkop_ver.version,
+					forkop_supported: forkop_ver.supported
 				};
 			}
 		},
@@ -984,6 +1438,42 @@ return {
 					status: length(tunnels) > 0 ? 'warn' : 'ok',
 					detail: length(tunnels) > 0 ? join(', ', tunnels) : 'None detected',
 					advice: length(tunnels) > 0 ? 'Active VPN may affect scan results; consider binding to WAN with -I <wan>.' : ''
+				});
+
+				let fk_ver = get_forkop_version();
+				let fk_perms = get_forkop_permissions();
+				let fk_unc = check_forkop_uncommitted('');
+				let fk_status = 'ok';
+				let fk_detail = 'Not installed';
+				let fk_advice = '';
+				if (fk_ver.installed) {
+					if (!fk_ver.executable) {
+						fk_status = 'warn';
+						fk_detail = 'Found at ' + FORKOP_BIN + ' (not executable)';
+						fk_advice = 'Check execute permissions on /usr/bin/forkop.';
+					} else if (!fk_ver.supported) {
+						fk_status = 'warn';
+						fk_detail = 'v' + (fk_ver.version || '?') + ' (supported: ' + FORKOP_SUPPORTED_VERSION + ')';
+						fk_advice = 'Forkop integration requires version ' + FORKOP_SUPPORTED_VERSION + '.';
+					} else if (!fk_perms.config_read || !fk_perms.config_write) {
+						fk_status = 'warn';
+						fk_detail = 'v' + fk_ver.version + ' (/etc/config/forkop permissions error)';
+						fk_advice = 'Ensure /etc/config/forkop exists and is readable/writable.';
+					} else if (fk_unc.has_changes) {
+						fk_status = 'warn';
+						fk_detail = 'v' + fk_ver.version + ' (uncommitted UCI changes detected)';
+						fk_advice = 'Apply or revert pending Forkop UCI changes before syncing WARP tunnels.';
+					} else {
+						let wt = list_forkop_warp_tunnels();
+						fk_detail = sprintf('v%s (%d WARP tunnel(s))', fk_ver.version, length(wt));
+					}
+				}
+				push(checks, {
+					id: 'forkop',
+					name: 'Forkop Integration',
+					status: fk_status,
+					detail: fk_detail,
+					advice: fk_advice
 				});
 
 				return { checks: checks };
@@ -1623,6 +2113,231 @@ return {
 				let out = p.read('all') || '';
 				let rc = p.close();
 				return { ok: rc == 0, exit_code: rc, output: out };
+			}
+		},
+
+		forkop_info: {
+			args: { ubus_rpc_session: '' },
+			call: function(req) {
+				let ver = get_forkop_version();
+				let perms = get_forkop_permissions();
+				let uncommitted = check_forkop_uncommitted(req.args.ubus_rpc_session || '');
+				let tunnels = (ver.supported && perms.config_read) ? list_forkop_warp_tunnels() : [];
+				let can_apply = ver.installed && ver.executable && ver.supported &&
+					perms.config_read && perms.config_write && !uncommitted.has_changes;
+				return {
+					ok: true,
+					installed: ver.installed,
+					executable: ver.executable,
+					version: ver.version,
+					supported: ver.supported,
+					supported_version: FORKOP_SUPPORTED_VERSION,
+					permissions: perms,
+					uncommitted: uncommitted,
+					can_apply: can_apply,
+					tunnels: tunnels
+				};
+			}
+		},
+
+		forkop_preview: {
+			args: { job_id: '', artifact: '', endpoint: '' },
+			call: function(req) {
+				let job_id = req.args.job_id || '';
+				let artifact = req.args.artifact || 'best.conf';
+				let override_ep = trim('' + (req.args.endpoint || ''));
+				if (!safe_id(job_id) || !safe_id(artifact))
+					return { ok: false, error: 'Invalid parameters' };
+				if (!(artifact in ['best.conf', 'best.json', 'best.yaml']))
+					return { ok: false, error: 'Unsupported config format for Forkop WARP' };
+
+				let jdir = JOBS_DIR + '/' + job_id;
+				let meta = read_json_file(jdir + '/meta.json');
+				if (!meta)
+					return { ok: false, error: 'Job not found' };
+				if (!is_job_awg31(meta))
+					return { ok: false, error: 'Only awg31 scan results can be applied to Forkop WARP tunnels' };
+
+				let content = fs.readfile(jdir + '/' + artifact);
+				if (content == null)
+					return { ok: false, error: 'Generated config artifact not found: ' + artifact };
+
+				let parsed = parse_awg31_config(content, meta.conf_type || 'native');
+				if (!parsed.ok)
+					return parsed;
+
+				let data = parsed.data;
+				if (length(override_ep) > 0) {
+					let ep = split_endpoint_addr_port(override_ep);
+					if (!ep)
+						return { ok: false, error: 'Invalid override endpoint: ' + override_ep };
+					data.address = ep.address;
+					data.port = ep.port;
+				}
+
+				let verr = validate_forkop_awg31_data(data);
+				if (verr)
+					return { ok: false, error: verr };
+
+				return {
+					ok: true,
+					address: data.address,
+					port: data.port,
+					keepalive: data.keepalive,
+					amnezia: data.amnezia,
+					has_chain: index(content, '# --- inner:') >= 0
+				};
+			}
+		},
+
+		forkop_apply: {
+			args: { job_id: '', artifact: '', tunnel_id: '', endpoint: '', reload: true, ubus_rpc_session: '' },
+			call: function(req) {
+				let ver = get_forkop_version();
+				if (!ver.installed || !ver.executable)
+					return { ok: false, code: 'FORKOP_MISSING', error: 'Forkop binary is not installed or not executable at ' + FORKOP_BIN };
+				if (!ver.supported)
+					return { ok: false, code: 'FORKOP_UNSUPPORTED', error: 'Forkop version ' + (ver.version || 'unknown') + ' is not supported (requires ' + FORKOP_SUPPORTED_VERSION + ')' };
+
+				let perms = get_forkop_permissions();
+				if (!perms.config_exists || !perms.config_read || !perms.config_write)
+					return { ok: false, code: 'PERMISSION_DENIED', error: 'Insufficient read/write permissions for ' + FORKOP_CONFIG };
+
+				let do_reload = req.args.reload != false;
+				if (do_reload && !perms.init_exec)
+					return { ok: false, code: 'PERMISSION_DENIED', error: 'Init script ' + FORKOP_INIT + ' is missing or not executable' };
+
+				let uncommitted = check_forkop_uncommitted(req.args.ubus_rpc_session || '');
+				if (uncommitted.has_changes)
+					return { ok: false, code: 'UNCOMMITTED_CHANGES', error: 'Uncommitted UCI changes exist in Forkop; apply or revert them first', sources: uncommitted.sources };
+
+				let job_id = req.args.job_id || '';
+				let artifact = req.args.artifact || 'best.conf';
+				let tunnel_id = req.args.tunnel_id || '';
+				let override_ep = trim('' + (req.args.endpoint || ''));
+
+				if (!safe_id(job_id) || !safe_id(artifact) || !match(tunnel_id, /^[A-Za-z0-9_]+$/))
+					return { ok: false, code: 'INVALID_ARGS', error: 'Invalid job_id, artifact, or tunnel_id' };
+				if (!(artifact in ['best.conf', 'best.json', 'best.yaml']))
+					return { ok: false, code: 'UNSUPPORTED_FORMAT', error: 'Unsupported config artifact: ' + artifact };
+
+				let jdir = JOBS_DIR + '/' + job_id;
+				let meta = read_json_file(jdir + '/meta.json');
+				if (!meta)
+					return { ok: false, code: 'JOB_NOT_FOUND', error: 'Job not found' };
+				if (!is_job_awg31(meta))
+					return { ok: false, code: 'NOT_AWG31', error: 'Only awg31 scan results can be applied to Forkop WARP tunnels' };
+
+				let content = fs.readfile(jdir + '/' + artifact);
+				if (content == null)
+					return { ok: false, code: 'ARTIFACT_NOT_FOUND', error: 'Generated config artifact not found: ' + artifact };
+
+				let parsed = parse_awg31_config(content, meta.conf_type || 'native');
+				if (!parsed.ok)
+					return { ok: false, code: 'PARSE_ERROR', error: parsed.error };
+
+				let data = parsed.data;
+				if (length(override_ep) > 0) {
+					let ep = split_endpoint_addr_port(override_ep);
+					if (!ep)
+						return { ok: false, code: 'INVALID_ENDPOINT', error: 'Invalid endpoint: ' + override_ep };
+					data.address = ep.address;
+					data.port = ep.port;
+				}
+
+				let verr = validate_forkop_awg31_data(data);
+				if (verr)
+					return { ok: false, code: 'VALIDATION_ERROR', error: verr };
+
+				let c = uci.cursor();
+				c.load('forkop');
+				let t = c.get_all('forkop', tunnel_id);
+				if (!t || t['.type'] != 'tunnel')
+					return { ok: false, code: 'TUNNEL_NOT_FOUND', error: 'Forkop tunnel section not found: ' + tunnel_id };
+				if (lc(trim('' + (t.kind || ''))) != 'warp')
+					return { ok: false, code: 'NOT_WARP_TUNNEL', error: 'Selected tunnel is not a Cloudflare WARP tunnel' };
+				let sec_id = trim('' + (t.section || ''));
+				let parent_sec = length(sec_id) > 0 ? c.get_all('forkop', sec_id) : null;
+				if (!parent_sec || parent_sec['.type'] != 'section')
+					return { ok: false, code: 'SECTION_NOT_FOUND', error: 'Tunnel does not belong to a configured Forkop section' };
+
+				// Snapshot only endpoint + awg31 options for rollback; auth options are never touched
+				let snapshot = {};
+				let managed_keys = ['warp_address', 'warp_port', 'warp_keepalive'];
+				for (let k in FORKOP_AMNEZIA_ALL_KEYS)
+					push(managed_keys, 'amnezia_' + k);
+				for (let mk in managed_keys)
+					snapshot[mk] = t[mk];
+
+				c.set('forkop', tunnel_id, 'warp_address', data.address);
+				c.set('forkop', tunnel_id, 'warp_port', sprintf('%d', data.port));
+				if (length(data.keepalive) > 0)
+					c.set('forkop', tunnel_id, 'warp_keepalive', data.keepalive);
+
+				let applied_keys = [];
+				let cleared_keys = [];
+				for (let k in FORKOP_AMNEZIA_ALL_KEYS) {
+					let opt = 'amnezia_' + k;
+					if ((k in FORKOP_AMNEZIA_ONE_SIDED_KEYS) && data.amnezia[k] != null && length('' + data.amnezia[k]) > 0) {
+						c.set('forkop', tunnel_id, opt, '' + data.amnezia[k]);
+						push(applied_keys, opt);
+					} else if (t[opt] != null) {
+						c.delete('forkop', tunnel_id, opt);
+						push(cleared_keys, opt);
+					}
+				}
+
+				if (c.commit('forkop') == false)
+					return { ok: false, code: 'UCI_COMMIT_FAILED', error: 'Failed to commit /etc/config/forkop' };
+
+				let reloaded = false;
+				let reload_output = '';
+				if (do_reload) {
+					let rp = fs.popen(FORKOP_INIT + ' reload 2>&1', 'r');
+					if (!rp) {
+						// Rollback
+						for (let mk in managed_keys) {
+							if (snapshot[mk] != null) c.set('forkop', tunnel_id, mk, snapshot[mk]);
+							else c.delete('forkop', tunnel_id, mk);
+						}
+						c.commit('forkop');
+						return { ok: false, code: 'RELOAD_FAILED', error: 'Failed to execute ' + FORKOP_INIT + ' reload; previous settings restored' };
+					}
+					reload_output = trim(rp.read('all') || '');
+					let rrc = rp.close();
+					if (rrc != 0) {
+						for (let mk in managed_keys) {
+							if (snapshot[mk] != null) c.set('forkop', tunnel_id, mk, snapshot[mk]);
+							else c.delete('forkop', tunnel_id, mk);
+						}
+						c.commit('forkop');
+						return {
+							ok: false,
+							code: 'RELOAD_FAILED',
+							error: 'Forkop reload failed (exit ' + rrc + '); previous settings restored',
+							output: reload_output
+						};
+					}
+					reloaded = true;
+				}
+
+				// Best-effort refresh of Forkop state service over ubus
+				let conn = ubus.connect();
+				if (conn) {
+					try { conn.call('forkop', 'refresh', {}); } catch (e) {}
+					conn.disconnect();
+				}
+
+				return {
+					ok: true,
+					tunnel_id: tunnel_id,
+					address: data.address,
+					port: data.port,
+					applied_keys: applied_keys,
+					cleared_keys: cleared_keys,
+					reloaded: reloaded,
+					reload_output: reload_output
+				};
 			}
 		}
 	}

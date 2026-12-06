@@ -10,39 +10,31 @@ permissions:
 
 jobs:
   build:
-    timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - arch: x86_64-24.10.8
-            ext: ipk
-            label: openwrt24
-          - arch: x86_64-25.12.6
-            ext: apk
-            label: openwrt25
+    timeout-minutes: 15
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
 
-      - name: Build with OpenWrt SDK
-        uses: openwrt/gh-action-sdk@f5813d30eeef3534b58ac7e79c5d8842b6035434
-        env:
-          ARCH: ${{ matrix.arch }}
-          FEEDNAME: custom
-          NO_DEPS: 'true'
-
-      - name: Stage stable asset names
+      - name: Install lightweight host build tools
         run: |
-          mkdir -p dist
-          APP_PKG=$(find bin/packages -name "luci-app-warpscout*.${{ matrix.ext }}" | head -n 1)
-          I18N_PKG=$(find bin/packages -name "luci-i18n-warpscout-ru*.${{ matrix.ext }}" | head -n 1)
-          cp "$APP_PKG" "dist/luci-app-warpscout-${{ matrix.label }}.${{ matrix.ext }}"
-          cp "$I18N_PKG" "dist/luci-i18n-warpscout-ru-${{ matrix.label }}.${{ matrix.ext }}"
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          sudo apt-get update
+          sudo apt-get install -y curl fakeroot gcc git make zstd
+
+      - name: Cache OpenWrt SDK archives and po2lmo
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/warpscout/openwrt-sdk/*.tar.zst
+            ~/.cache/warpscout/openwrt-sdk/po2lmo
+          key: warpscout-sdk-24.10.8-25.12.6-v1
+
+      - name: Build application packages only (no dependency compilation)
+        run: bash scripts/build-packages.sh dist
 
       - uses: actions/upload-artifact@v7
         with:
-          name: dist-${{ matrix.label }}
+          name: dist-packages
           path: dist/*
 
   publish:
@@ -53,8 +45,8 @@ jobs:
 
       - uses: actions/download-artifact@v8
         with:
+          name: dist-packages
           path: artifacts
-          merge-multiple: true
 
       - name: Prepare release assets & SHA256SUMS
         run: |
