@@ -3,6 +3,7 @@
 'require ui';
 'require poll';
 'require warpscout.common as ws';
+'require warpscout.validate as val';
 'require warpscout.clipboard as clip';
 
 return view.extend({
@@ -21,7 +22,7 @@ return view.extend({
 		var jobsList = (data[2] && data[2].jobs) || [];
 
 		var container = E('div', { 'class': 'cbi-map' }, [
-			E('h2', {}, _('WARPSCOUT — Overview & Run')),
+			E('h2', {}, _('Warpscout — Overview & Run')),
 			E('div', { 'class': 'cbi-map-descr' }, _('Run WARP endpoint scans, parameter discovery, and manage active tasks.'))
 		]);
 
@@ -416,7 +417,10 @@ return view.extend({
 						E('div', { 'class': 'ws-actions' }, [
 							E('button', {
 								'class': 'btn cbi-button-apply',
-								'click': function() { startJob(tpl.command, tpl.args, tpl.id); }
+								'click': function() {
+									var tok = val.tokenize(tpl.args || '');
+									startJob(tpl.command, tok.tokens || [], tpl.id);
+								}
 							}, _('Run')),
 							E('button', {
 								'class': 'btn cbi-button-neutral',

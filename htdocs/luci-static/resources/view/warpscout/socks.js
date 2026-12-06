@@ -22,7 +22,7 @@ return view.extend({
 		} catch (e) {}
 
 		var container = E('div', { 'class': 'cbi-map' }, [
-			E('h2', {}, _('WARPSCOUT — SOCKS Test')),
+			E('h2', {}, _('Warpscout — SOCKS Test')),
 			E('div', { 'class': 'cbi-map-descr' }, _('Start a temporary local SOCKS5 proxy through a WARP endpoint and verify exit connectivity.'))
 		]);
 

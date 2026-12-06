@@ -946,23 +946,23 @@ msgstr "WARP-in-WARP"
 msgid "WARP-in-WARP native config contains two interfaces in one file; you must split them before importing into a client."
 msgstr "Конфиг WARP-in-WARP в формате native содержит два интерфейса в одном файле; разделите его перед импортом в клиент."
 
-msgid "WARPSCOUT — Account, Settings & Diagnostics"
-msgstr "WARPSCOUT — Аккаунт, настройки и диагностика"
+msgid "Warpscout — Account, Settings & Diagnostics"
+msgstr "Warpscout — Аккаунт, настройки и диагностика"
 
-msgid "WARPSCOUT — Cleanup"
-msgstr "WARPSCOUT — Очистка"
+msgid "Warpscout — Cleanup"
+msgstr "Warpscout — Очистка"
 
-msgid "WARPSCOUT — Custom Template"
-msgstr "WARPSCOUT — Свой шаблон"
+msgid "Warpscout — Custom Template"
+msgstr "Warpscout — Свой шаблон"
 
-msgid "WARPSCOUT — Overview & Run"
-msgstr "WARPSCOUT — Обзор и запуск"
+msgid "Warpscout — Overview & Run"
+msgstr "Warpscout — Обзор и запуск"
 
-msgid "WARPSCOUT — Results"
-msgstr "WARPSCOUT — Результаты"
+msgid "Warpscout — Results"
+msgstr "Warpscout — Результаты"
 
-msgid "WARPSCOUT — SOCKS Test"
-msgstr "WARPSCOUT — SOCKS-тест"
+msgid "Warpscout — SOCKS Test"
+msgstr "Warpscout — SOCKS-тест"
 
 msgid "Warning: MASQUE exit or node is RU."
 msgstr "Предупреждение: выход или нода MASQUE находится в RU."

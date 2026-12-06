@@ -939,22 +939,22 @@ msgstr ""
 msgid "WARP-in-WARP native config contains two interfaces in one file; you must split them before importing into a client."
 msgstr ""
 
-msgid "WARPSCOUT — Account, Settings & Diagnostics"
+msgid "Warpscout — Account, Settings & Diagnostics"
 msgstr ""
 
-msgid "WARPSCOUT — Cleanup"
+msgid "Warpscout — Cleanup"
 msgstr ""
 
-msgid "WARPSCOUT — Custom Template"
+msgid "Warpscout — Custom Template"
 msgstr ""
 
-msgid "WARPSCOUT — Overview & Run"
+msgid "Warpscout — Overview & Run"
 msgstr ""
 
-msgid "WARPSCOUT — Results"
+msgid "Warpscout — Results"
 msgstr ""
 
-msgid "WARPSCOUT — SOCKS Test"
+msgid "Warpscout — SOCKS Test"
 msgstr ""
 
 msgid "Warning: MASQUE exit or node is RU."

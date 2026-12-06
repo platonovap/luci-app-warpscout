@@ -13,7 +13,7 @@ return view.extend({
 		var cats = (data && data.categories) || {};
 
 		var container = E('div', { 'class': 'cbi-map' }, [
-			E('h2', {}, _('WARPSCOUT — Cleanup')),
+			E('h2', {}, _('Warpscout — Cleanup')),
 			E('div', { 'class': 'cbi-map-descr' }, _('Remove temporary job files, reports, caches, or stored data. Active job files are never touched.'))
 		]);
 

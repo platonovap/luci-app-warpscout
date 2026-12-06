@@ -1,6 +1,6 @@
 {
 	"admin/services/warpscout": {
-		"title": "WARPSCOUT",
+		"title": "Warpscout",
 		"order": 60,
 		"action": {
 			"type": "firstchild"

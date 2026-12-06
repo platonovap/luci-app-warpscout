@@ -22,7 +22,7 @@ return view.extend({
 		var configs = (data[2] && data[2].configs) || [];
 
 		var container = E('div', { 'class': 'cbi-map' }, [
-			E('h2', {}, _('WARPSCOUT — Account, Settings & Diagnostics')),
+			E('h2', {}, _('Warpscout — Account, Settings & Diagnostics')),
 			E('div', { 'class': 'cbi-map-descr' }, _('Manage WARP account, saved configs, runtime limits, binary updates, and system diagnostics.'))
 		]);
 

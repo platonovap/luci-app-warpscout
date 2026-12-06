@@ -104,7 +104,7 @@ return view.extend({
 		}
 
 		var container = E('div', { 'class': 'cbi-map' }, [
-			E('h2', {}, _('WARPSCOUT — Custom Template')),
+			E('h2', {}, _('Warpscout — Custom Template')),
 			E('div', { 'class': 'cbi-map-descr' }, _('Build a custom warpscout command with live validation, save as template, or export/import JSON.'))
 		]);
 

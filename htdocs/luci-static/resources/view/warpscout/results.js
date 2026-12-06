@@ -14,7 +14,7 @@ return view.extend({
 		var jobs = ((data && data.jobs) || []).filter(function(j) { return j.type === 'scan'; });
 
 		var container = E('div', { 'class': 'cbi-map' }, [
-			E('h2', {}, _('WARPSCOUT — Results')),
+			E('h2', {}, _('Warpscout — Results')),
 			E('div', { 'class': 'cbi-map-descr' }, _('Inspect scan results, filter by exit region (seen_as), copy or download configs.'))
 		]);
 

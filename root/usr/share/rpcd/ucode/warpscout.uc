@@ -1502,14 +1502,17 @@ return {
 		},
 
 		validate: {
-			args: { command: 'scan', args: '' },
+			args: { command: 'scan', args: [], args_str: '' },
 			call: function(req) {
-				return validate_args(req.args.command || 'scan', req.args.args);
+				let raw = (length(req.args.args || []) > 0 || !req.args.args_str)
+					? (req.args.args || [])
+					: req.args.args_str;
+				return validate_args(req.args.command || 'scan', raw);
 			}
 		},
 
 		start: {
-			args: { command: 'scan', args: '', preset_id: '', timeout: 0, gomemlimit: '' },
+			args: { command: 'scan', args: [], args_str: '', preset_id: '', timeout: 0, gomemlimit: '' },
 			call: function(req) {
 				let cfg = get_uci_settings();
 				let active = get_active_job();
@@ -1523,7 +1526,10 @@ return {
 					return { ok: false, error: 'warpscout version ' + ver + ' is older than ' + MIN_WARPSCOUT_VERSION, code: 'OLD_BINARY' };
 
 				let command = req.args.command || 'scan';
-				let val = validate_args(command, req.args.args);
+				let raw = (length(req.args.args || []) > 0 || !req.args.args_str)
+					? (req.args.args || [])
+					: req.args.args_str;
+				let val = validate_args(command, raw);
 				if (!val.valid)
 					return { ok: false, error: 'Validation failed', code: 'VALIDATION_ERROR', errors: val.errors };
 

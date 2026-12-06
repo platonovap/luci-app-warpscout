@@ -22,7 +22,7 @@ def extract_strings():
     with open(menu_path, 'r', encoding='utf-8') as f:
         menu = json.load(f)
     for v in menu.values():
-        if 'title' in v and v['title'] != 'WARPSCOUT':
+        if 'title' in v and v['title'] not in ('WARPSCOUT', 'Warpscout'):
             strings.add(v['title'])
 
     presets_path = os.path.join(ROOT, 'root/usr/share/warpscout/presets.json')

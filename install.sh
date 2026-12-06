@@ -497,8 +497,8 @@ main() {
 		install_app_packages
 	fi
 
-	msg "Done! Open LuCI -> Services -> WARPSCOUT. Uninstall: wget -qO- $GITHUB_MIRROR/$REPO/raw/main/install.sh | sh -s -- --uninstall" \
-		"Готово! Откройте LuCI -> Службы -> WARPSCOUT. Удаление: wget -qO- $GITHUB_MIRROR/$REPO/raw/main/install.sh | sh -s -- --uninstall"
+	msg "Done! Open LuCI -> Services -> Warpscout. Uninstall: wget -qO- $GITHUB_MIRROR/$REPO/raw/main/install.sh | sh -s -- --uninstall" \
+		"Готово! Откройте LuCI -> Службы -> Warpscout. Удаление: wget -qO- $GITHUB_MIRROR/$REPO/raw/main/install.sh | sh -s -- --uninstall"
 }
 
 main "$@"
