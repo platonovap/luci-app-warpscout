@@ -13,6 +13,7 @@ const PRESETS_PATH = '/usr/share/warpscout/presets.json';
 const RUNNER_PATH = '/usr/libexec/warpscout/runner.sh';
 const STOP_PATH = '/usr/libexec/warpscout/stop.sh';
 const CHUNK_LIMIT = 65536;
+let job_seq = 0;
 const FORKOP_BIN = '/usr/bin/forkop';
 const FORKOP_CONFIG = '/etc/config/forkop';
 const FORKOP_INIT = '/etc/init.d/forkop';
@@ -1561,7 +1562,8 @@ return {
 						system(['rm', '-rf', JOBS_DIR + '/' + oldest]);
 				}
 
-				let job_id = sprintf('%d_%d', time(), int(rand() * 9000 + 1000));
+				job_seq = (job_seq + 1) % 9000;
+				let job_id = sprintf('%d_%d', time(), 1000 + job_seq);
 				let jdir = JOBS_DIR + '/' + job_id;
 				if (!ensure_dir(jdir, 0o700))
 					return { ok: false, error: 'Failed to create job directory', code: 'IO_ERROR' };
