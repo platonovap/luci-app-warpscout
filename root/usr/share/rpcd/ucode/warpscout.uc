@@ -1807,6 +1807,88 @@ return {
 			}
 		},
 
+		get_job_result: {
+			args: { job_id: '' },
+			call: function(req) {
+				try {
+					let job_id = req.args.job_id;
+					if (!safe_id(job_id))
+						return { ok: false, error: 'Invalid job_id' };
+					let j = reconcile_job(job_id);
+					if (!j)
+						return { ok: false, error: 'Job not found' };
+					let jdir = JOBS_DIR + '/' + job_id;
+					let nd_path = jdir + '/stdout.ndjson';
+
+					let done_result = null;
+					let live_endpoints = [];
+					let f = fs.open(nd_path, 'r');
+					if (f) {
+						for (let line = f.read('line'); length(line); line = f.read('line')) {
+							let s = trim(line);
+							if (length(s) < 2 || substr(s, 0, 1) != '{')
+								continue;
+							if (index(s, '"progress"') >= 0 && index(s, '"done"') < 0 && index(s, '"endpoint"') < 0)
+								continue;
+							try {
+								let ev = json(s);
+								if (ev && ev.event == 'done' && ev.result) {
+									done_result = ev.result;
+								} else if (ev && ev.event == 'endpoint' && ev.endpoint) {
+									push(live_endpoints, ev.endpoint);
+								}
+							} catch (e) {}
+						}
+						f.close();
+					}
+
+					if (!done_result) {
+						let working = [];
+						let torn = [];
+						for (let ep in live_endpoints) {
+							if (ep.torn) push(torn, ep);
+							else push(working, ep);
+						}
+						done_result = {
+							proto: j.meta.proto || 'wg',
+							total: length(live_endpoints),
+							working_count: length(working),
+							best: length(working) > 0 ? working[0].endpoint : null,
+							picks: [],
+							working: working,
+							torn: torn
+						};
+					}
+
+					let stderr_tail = '';
+					let est = fs.stat(jdir + '/stderr.log');
+					if (est && est.size > 0) {
+						let ef = fs.open(jdir + '/stderr.log', 'r');
+						if (ef) {
+							if (est.size > 8192) ef.seek(est.size - 8192);
+							stderr_tail = ef.read(8192) || '';
+							ef.close();
+						}
+					}
+
+					let hints = (j.status.state == 'failed' || j.status.state == 'no_result' || j.status.state == 'timeout')
+						? match_error_hints(stderr_tail, j.status.exit_code) : [];
+
+					return {
+						ok: true,
+						meta: j.meta,
+						status: j.status,
+						result: done_result,
+						stderr_tail: stderr_tail,
+						error_hints: hints
+					};
+				} catch (e) {
+					app_log('error', 'Exception in get_job_result: ' + (e.message || e));
+					return { ok: false, error: 'Internal error: ' + (e.message || e) };
+				}
+			}
+		},
+
 		list_jobs: {
 			call: function() {
 				let dirs = list_dir_safe(JOBS_DIR);

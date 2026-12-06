@@ -9,6 +9,7 @@
 					"get_presets",
 					"validate",
 					"get_job",
+					"get_job_result",
 					"list_jobs",
 					"list_configs",
 					"cleanup_preview",

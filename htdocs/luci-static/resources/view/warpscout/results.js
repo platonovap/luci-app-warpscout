@@ -47,40 +47,50 @@ return view.extend({
 		]));
 		container.appendChild(contentArea);
 
+		var loadSeq = 0;
+		var cachedForkopInfo = null;
+
 		function loadJobResults(jobId) {
+			var mySeq = ++loadSeq;
 			contentArea.innerHTML = '<p>' + _('Loading results...') + '</p>';
-			Promise.all([
-				ws.rpc.getJob(jobId, 0),
-				ws.fetchFullArtifact(jobId, 'stdout.ndjson').catch(function() { return ''; }),
-				ws.rpc.forkopInfo().catch(function() { return null; })
-			]).then(function(res) {
-				var jobInfo = res[0] || {};
-				var ndjsonText = res[1] || '';
-				var forkopInfo = res[2] || null;
+			ws.rpc.getJobResult(jobId).then(function(jobInfo) {
+				if (mySeq !== loadSeq) return;
+				if (!jobInfo || !jobInfo.ok) {
+					contentArea.innerHTML = '';
+					contentArea.appendChild(E('div', { 'class': 'alert-message warning' },
+						(jobInfo && jobInfo.error) || _('Failed to load job results.')));
+					return;
+				}
 				var meta = jobInfo.meta || {};
-				var parsed = ws.parseNdjson('', ndjsonText, true);
-				var doneResult = null;
-				var liveEndpoints = [];
+				var status = jobInfo.status || {};
+				var doneResult = jobInfo.result || {
+					proto: meta.proto || 'wg',
+					total: 0,
+					working_count: 0,
+					best: null,
+					picks: [],
+					working: [],
+					torn: []
+				};
+				var isAwg31 = (doneResult.proto === 'awg31' || meta.proto === 'awg31' ||
+					/(?:^|\s)-(?:p|proto)\s+awg31(?:\s|$)/.test(meta.command || ''));
+				var hasWorking = !!(doneResult.best || (doneResult.working && doneResult.working.length > 0));
 
-				for (var i = 0; i < parsed.events.length; i++) {
-					var ev = parsed.events[i];
-					if (ev.event === 'done') doneResult = ev.result;
-					else if (ev.event === 'endpoint' && ev.endpoint) liveEndpoints.push(ev.endpoint);
+				renderResultView(jobId, meta, status, doneResult, jobInfo.error_hints || [], cachedForkopInfo);
+
+				if (isAwg31 && hasWorking && cachedForkopInfo === null) {
+					ws.rpc.forkopInfo().then(function(fk) {
+						cachedForkopInfo = fk || null;
+						if (mySeq === loadSeq && fk && fk.installed) {
+							renderResultView(jobId, meta, status, doneResult, jobInfo.error_hints || [], cachedForkopInfo);
+						}
+					}).catch(function() {});
 				}
-
-				if (!doneResult) {
-					doneResult = {
-						proto: meta.proto || 'wg',
-						total: liveEndpoints.length,
-						working_count: liveEndpoints.filter(function(e) { return !e.torn; }).length,
-						best: liveEndpoints.length > 0 ? liveEndpoints[0].endpoint : null,
-						picks: [],
-						working: liveEndpoints.filter(function(e) { return !e.torn; }),
-						torn: liveEndpoints.filter(function(e) { return e.torn; })
-					};
-				}
-
-				renderResultView(jobId, meta, doneResult, ndjsonText, forkopInfo);
+			}).catch(function(err) {
+				if (mySeq !== loadSeq) return;
+				contentArea.innerHTML = '';
+				contentArea.appendChild(E('div', { 'class': 'alert-message error' },
+					_('RPC error: ') + (err && err.message ? err.message : String(err))));
 			});
 		}
 
@@ -214,13 +224,23 @@ return view.extend({
 			});
 		}
 
-		function renderResultView(jobId, meta, result, rawNdjson, forkopInfo) {
+		function renderResultView(jobId, meta, status, result, errorHints, forkopInfo) {
 			contentArea.innerHTML = '';
 			var isMasque = (result.proto === 'masque' || result.proto === 'masque-h2');
 			var isAwg31 = (result.proto === 'awg31' || meta.proto === 'awg31' ||
 				/(?:^|\s)-(?:p|proto)\s+awg31(?:\s|$)/.test(meta.command || ''));
 			var hasWorking = !!(result.best || (result.working && result.working.length > 0));
 			var forkopReady = !!(forkopInfo && forkopInfo.installed && forkopInfo.supported);
+
+			if (errorHints && errorHints.length > 0) {
+				for (var hi = 0; hi < errorHints.length; hi++) {
+					contentArea.appendChild(E('div', { 'class': 'alert-message warning' },
+						E('p', {}, _(errorHints[hi].message))));
+				}
+			} else if (status && status.state && status.state !== 'success' && status.state !== 'no_result') {
+				contentArea.appendChild(E('div', { 'class': 'alert-message warning' },
+					E('p', {}, _('Task state: %s').format(status.state))));
+			}
 
 			// Summary Cards
 			var summary = E('div', { 'class': 'ws-kv' }, [

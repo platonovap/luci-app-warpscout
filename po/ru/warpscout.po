@@ -1114,3 +1114,9 @@ msgstr "Обновить журнал"
 
 msgid "level"
 msgstr "уровень"
+
+msgid "Failed to load job results."
+msgstr "Не удалось загрузить результаты задачи."
+
+msgid "Task state: %s"
+msgstr "Состояние задачи: %s"

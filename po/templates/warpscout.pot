@@ -1107,3 +1107,9 @@ msgstr ""
 
 msgid "level"
 msgstr ""
+
+msgid "Failed to load job results."
+msgstr ""
+
+msgid "Task state: %s"
+msgstr ""

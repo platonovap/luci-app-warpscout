@@ -9,6 +9,7 @@ var callValidate = rpc.declare({ object: 'luci.warpscout', method: 'validate', p
 var callStart = rpc.declare({ object: 'luci.warpscout', method: 'start', params: ['command', 'args', 'preset_id', 'timeout', 'gomemlimit'], expect: {} });
 var callStop = rpc.declare({ object: 'luci.warpscout', method: 'stop', params: ['job_id'], expect: {} });
 var callGetJob = rpc.declare({ object: 'luci.warpscout', method: 'get_job', params: ['job_id', 'offset'], expect: {} });
+var callGetJobResult = rpc.declare({ object: 'luci.warpscout', method: 'get_job_result', params: ['job_id'], expect: {} });
 var callListJobs = rpc.declare({ object: 'luci.warpscout', method: 'list_jobs', expect: {} });
 var callGetArtifact = rpc.declare({ object: 'luci.warpscout', method: 'get_artifact', params: ['job_id', 'name', 'offset'], expect: {} });
 var callSaveConfig = rpc.declare({ object: 'luci.warpscout', method: 'save_config', params: ['job_id', 'artifact', 'name'], expect: {} });
@@ -39,6 +40,7 @@ return baseclass.extend({
 		start: callStart,
 		stop: callStop,
 		getJob: callGetJob,
+		getJobResult: callGetJobResult,
 		listJobs: callListJobs,
 		getArtifact: callGetArtifact,
 		saveConfig: callSaveConfig,
@@ -155,7 +157,7 @@ return baseclass.extend({
 				if (!res || !res.ok)
 					throw new Error((res && res.error) || _('Failed to read artifact'));
 				chunks.push(res.content || '');
-				if (res.eof)
+				if (res.eof || !res.content || res.next_offset <= offset)
 					return chunks.join('');
 				return next(res.next_offset);
 			});
